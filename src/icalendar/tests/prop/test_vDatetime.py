@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -88,8 +88,8 @@ def test_ical_value_returns_datetime():
 
 def test_ical_value_keeps_timezone():
     """Verifies that ical_value keeps the timezone of the datetime."""
-    dt = datetime(2025, 11, 10, 16, 52, 0, tzinfo=timezone.utc)
+    dt = datetime(2025, 11, 10, 16, 52, 0, tzinfo=UTC)
     value = vDatetime(dt)
 
     assert value.ical_value == dt
-    assert value.ical_value.tzinfo is timezone.utc
+    assert value.ical_value.tzinfo is UTC

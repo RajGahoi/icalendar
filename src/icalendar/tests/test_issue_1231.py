@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -28,7 +28,7 @@ def test_recurrence_id_absent_returns_none(component):
 @pytest.mark.parametrize(
     "value",
     [
-        datetime(2025, 4, 28, 16, 5, tzinfo=timezone.utc),
+        datetime(2025, 4, 28, 16, 5, tzinfo=UTC),
         datetime(2025, 4, 28, 16, 5),
     ],
 )
@@ -105,7 +105,7 @@ def test_recurrence_id_del_deletes_property(component):
 def test_recurrence_id_with_timezone_in_to_ical(component_cls):
     """RECURRENCE-ID with timezone is preserved in to_ical()."""
     component = component_cls({})
-    dt = datetime(2025, 4, 28, 16, 5, tzinfo=timezone.utc)
+    dt = datetime(2025, 4, 28, 16, 5, tzinfo=UTC)
 
     component.RECURRENCE_ID = dt
     ical_bytes = component.to_ical()
@@ -130,7 +130,7 @@ def test_recurrence_id_parsed_from_calendar(tz_backend, calendars):
     assert components, "Expected at least one component with RECURRENCE-ID"
 
     comp = components[0]
-    expected = datetime(2025, 4, 28, 16, 5, tzinfo=timezone.utc)
+    expected = datetime(2025, 4, 28, 16, 5, tzinfo=UTC)
 
     result = comp.RECURRENCE_ID
     assert isinstance(result, datetime)

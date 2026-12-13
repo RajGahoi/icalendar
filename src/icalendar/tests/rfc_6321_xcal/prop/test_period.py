@@ -11,7 +11,7 @@ Example from RFC 6321:
     </period>
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pprint import pprint
 
 import pytest
@@ -40,10 +40,10 @@ def tzid(request) -> str | None:
 
 
 START_FLOATING = (datetime(2011, 5, 17, 20, 59), "2011-05-17T20:59:00")
-START_UTC = (datetime(2011, 5, 17, 20, 59, tzinfo=timezone.utc), "2011-05-17T20:59:00Z")
+START_UTC = (datetime(2011, 5, 17, 20, 59, tzinfo=UTC), "2011-05-17T20:59:00Z")
 
 END_FLOATING = (datetime(2011, 5, 17, 21, 30), "2011-05-17T21:30:00")
-END_UTC = (datetime(2011, 5, 17, 21, 30, tzinfo=timezone.utc), "2011-05-17T21:30:00Z")
+END_UTC = (datetime(2011, 5, 17, 21, 30, tzinfo=UTC), "2011-05-17T21:30:00Z")
 
 DURATION_POSITIVE = (timedelta(days=1, hours=1), "P1DT1H")
 DURATION_NEGATIVE = (timedelta(days=-1, hours=-1), "-P1DT1H")

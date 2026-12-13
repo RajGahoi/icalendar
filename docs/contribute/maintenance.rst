@@ -631,6 +631,7 @@ Update this list as needed.
     Set ``basepython`` for the minimum Python version.
 :file:`pyproject.toml`
     Update ``requires-python`` key, ``classifiers`` list, and ``target-version`` under the ``tool.ruff`` table.
+    ``target-version`` must be the oldest supported version of Python.
 Rulesets
     Jump to the ``main`` branch's `protection rules <https://github.com/PyCalendar/icalendar/settings/rules/21082635>`_, or navigate to :menuselection:`Settings --> Rulesets --> branch: require status checks: main`.
     Under :guilabel:`Automated verification`, :guilabel:`Require status`, update the :guilabel:`Required status checks` so that they match the required test names.

@@ -4,7 +4,7 @@ See https://github.com/PyCalendar/icalendar/issues/828
 """
 
 import contextlib
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -52,7 +52,7 @@ equal_dt_pairs = [
     (date(1998, 10, 1), date(1998, 10, 1)),
     (datetime(2023, 12, 31), datetime(2023, 12, 31)),
     (
-        datetime(2023, 12, 31, tzinfo=timezone.utc),
+        datetime(2023, 12, 31, tzinfo=UTC),
         datetime(2023, 12, 31, tzinfo=ZoneInfo("UTC")),
     ),
     (

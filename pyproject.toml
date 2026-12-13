@@ -42,19 +42,8 @@ dynamic = [
 description = "RFC 5545 compatible parser and generator of iCalendar files"
 readme = { file = "README.rst", content-type = "text/x-rst" }
 
-##
-## When adjusting the Python Version, adjust also:
-## - .github/workflows/tests.yml
-## - .github/workflows/documentation.yml
-## - the classifiers below
-## - the documentation:
-##   - docs/contribute/development.rst
-##   - docs/how-to/upgrade.rst
-## - dependencies - some are for compatibility and can be removed
-## - tool.ruff.target-version
-## - src/icalendar/compatibility.py
-## - Makefile
-##
+# When adjusting the Python version, see
+# https://icalendar.readthedocs.io/en/latest/contribute/maintenance.html#updating-python-versions
 requires-python = ">=3.12"
 
 # see https://pypi.python.org/pypi?%3Aaction=list_classifiers
@@ -116,7 +105,7 @@ test = [
 ]
 
 formatting = [
-    "ruff==0.15.2", # also update .pre-commit-config.yaml
+    "ruff==0.17.7", # also update .pre-commit-config.yaml
     "prek",
 ]
 
@@ -185,7 +174,7 @@ version-file = "src/icalendar/_version.py"
 allow-direct-references = true
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 unsafe-fixes = true
 
 [tool.ruff.lint]

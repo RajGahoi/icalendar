@@ -7,14 +7,14 @@ written with dates used to parse without error and then raise an
 See https://github.com/PyCalendar/icalendar/issues/1633
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from icalendar import Event, FreeBusy
 from icalendar.prop import vPeriod
 
-UTC_MIDNIGHT = datetime(1997, 1, 1, tzinfo=timezone.utc)
+UTC_MIDNIGHT = datetime(1997, 1, 1, tzinfo=UTC)
 
 
 def test_calendar_from_the_issue_round_trips(calendars):
@@ -98,7 +98,7 @@ def test_a_converted_start_borrows_a_named_timezone(tzp):
 
 def test_a_timezone_that_the_provider_does_not_use(tzp):
     """The timezone comes from the value, not from the active provider."""
-    period = vPeriod((date(1997, 1, 1), datetime(1997, 1, 2, 7, tzinfo=timezone.utc)))
+    period = vPeriod((date(1997, 1, 1), datetime(1997, 1, 2, 7, tzinfo=UTC)))
     assert period.to_ical() == b"19970101T000000Z/19970102T070000Z"
 
 

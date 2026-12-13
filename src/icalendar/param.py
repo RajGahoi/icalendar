@@ -44,7 +44,7 @@ def _default_return_string() -> str:
 T = TypeVar("T")
 
 
-def string_parameter(
+def string_parameter[T](
     name: str,
     doc: str,
     default: Callable = _default_return_none,

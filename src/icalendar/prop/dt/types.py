@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import date, datetime, time, timedelta
-from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from icalendar.caselessdict import CaselessDict
 from icalendar.compatibility import Self  # noqa: TC001
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 
     from icalendar.parser.xcal.base import XCalParser
 
-DT_TYPE: TypeAlias = (
+type DT_TYPE = (
     datetime
     | date
     | timedelta

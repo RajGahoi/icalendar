@@ -13,7 +13,7 @@ DTSTART, DTEND, and DURATION.
 See https://github.com/PyCalendar/icalendar/issues/716
 """
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -24,7 +24,6 @@ from icalendar.error import IncompleteAlarmInformation
 from icalendar.prop import vDatetime
 from icalendar.tools import normalize_pytz
 
-UTC = timezone.utc
 EXAMPLE_TRIGGER = datetime(1997, 3, 17, 13, 30, tzinfo=UTC)
 
 # Properties Alarm has (directly or inherited from Component) that are
@@ -421,7 +420,7 @@ three_alarms.add("TRIGGER", -timedelta(hours=3))  # 3 hours before
         (datetime(2024, 10, 10, 12), datetime(2024, 10, 10, 10, 1), "UTC", 1),
         (datetime(2024, 10, 10, 12), datetime(2024, 10, 10, 11, 1), "UTC", 0),
         (
-            datetime(2024, 10, 10, 12, tzinfo=timezone.utc),
+            datetime(2024, 10, 10, 12, tzinfo=UTC),
             datetime(2024, 10, 10, 11, 1),
             None,
             0,

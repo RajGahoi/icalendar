@@ -6,13 +6,11 @@ They are also considered.
 
 from __future__ import annotations
 
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
 from icalendar import Calendar, Event, Journal, Todo, vText, vUri
-
-UTC = timezone.utc
 
 
 @pytest.fixture

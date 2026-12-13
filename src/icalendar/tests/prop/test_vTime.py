@@ -1,6 +1,6 @@
 """Test vTime property."""
 
-from datetime import time, timezone
+from datetime import UTC, time
 
 from icalendar.prop import vTime
 
@@ -15,5 +15,5 @@ def test_ical_value():
 
 def test_ical_value_utc():
     """ical_value keeps the UTC timezone."""
-    value = time(13, 30, 0, tzinfo=timezone.utc)
+    value = time(13, 30, 0, tzinfo=UTC)
     assert vTime(value).ical_value == value

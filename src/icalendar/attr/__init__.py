@@ -5,7 +5,7 @@ from __future__ import annotations
 import itertools
 from collections.abc import Sequence
 from datetime import date, datetime, timedelta
-from typing import TYPE_CHECKING, Literal, TypeAlias
+from typing import TYPE_CHECKING, Literal
 
 from icalendar.attr.property_list import PropertyListView
 from icalendar.enums import BUSYTYPE, CLASS, STATUS, TRANSP, StrEnum
@@ -512,7 +512,7 @@ def single_utc_property(name: str, docs: str) -> property:
         for item in items:
             try:
                 values.append(_decode_single_utc_value(name, item))
-            except (InvalidCalendar, ValueError):  # noqa: PERF203
+            except (InvalidCalendar, ValueError):
                 # Report the decoded value as before, or the raw item
                 # when it cannot be decoded.
                 if isinstance(item, (vText, vUnknown)):
@@ -818,7 +818,7 @@ def _get_attendees(self: Component) -> list[vCalAddress]:
     return value
 
 
-ATTENDEE_TYPE_SETTER: TypeAlias = Sequence[vCalAddress | str] | vCalAddress | str | None
+type ATTENDEE_TYPE_SETTER = Sequence[vCalAddress | str] | vCalAddress | str | None
 
 
 def _set_attendees(self: Component, value: ATTENDEE_TYPE_SETTER):
@@ -2422,7 +2422,7 @@ def _get_links(self: Component) -> list[vUri | vUid | vXmlReference]:
     return links
 
 
-LINKS_TYPE_SETTER: TypeAlias = (
+type LINKS_TYPE_SETTER = (
     str | vUri | vUid | vXmlReference | list[str | vUri | vUid | vXmlReference] | None
 )
 
@@ -2453,7 +2453,7 @@ def _del_links(self: Component) -> None:
 
 links_property = property(_get_links, _set_links, _del_links)
 
-RELATED_TO_TYPE_SETTER: TypeAlias = (
+type RELATED_TO_TYPE_SETTER = (
     str | vText | vUri | vUid | list[str | vText | vUri | vUid] | None
 )
 
@@ -2650,7 +2650,7 @@ def _get_concepts(self: Component) -> list[vUri]:
     return PropertyListView(self, "CONCEPT")
 
 
-CONCEPTS_TYPE_SETTER: TypeAlias = list[vUri | str] | str | vUri | None
+type CONCEPTS_TYPE_SETTER = list[vUri | str] | str | vUri | None
 
 
 def _set_concepts(self: Component, concepts: CONCEPTS_TYPE_SETTER):
@@ -2894,7 +2894,7 @@ Example:
 )
 
 
-ATTACHMENTS_TYPE_SETTER: TypeAlias = (
+type ATTACHMENTS_TYPE_SETTER = (
     str | bytes | vUri | vBinary | list[str | bytes | vUri | vBinary] | None
 )
 

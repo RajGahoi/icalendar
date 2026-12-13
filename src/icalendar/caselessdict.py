@@ -11,14 +11,14 @@ if TYPE_CHECKING:
 try:
     from typing import Self
 except ImportError:
-    from typing_extensions import Self
+    from typing import Self
 
 KT = TypeVar("KT")
 VT = TypeVar("VT")
 _VT = TypeVar("_VT")
 
 
-def canonsort_keys(
+def canonsort_keys[KT](
     keys: Iterable[KT], canonical_order: Iterable[KT] | None = None
 ) -> list[KT]:
     """Sort leading keys according to a canonical order.
@@ -49,7 +49,7 @@ def canonsort_keys(
     return sorted(head, key=lambda k: canonical_map[k]) + sorted(tail)
 
 
-def canonsort_items(
+def canonsort_items[KT, VT](
     dict1: Mapping[KT, VT], canonical_order: Iterable[KT] | None = None
 ) -> list[tuple[KT, VT]]:
     """Sort items from a mapping according to a canonical key order.

@@ -3,7 +3,7 @@
 https://datatracker.ietf.org/doc/html/rfc5545#section-3.3.4
 """
 
-from datetime import time, timezone
+from datetime import UTC, time
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -29,7 +29,7 @@ mark_values = pytest.mark.parametrize(
     ("time_value", "xcal"),
     [
         (time(23, 59), "23:59:00"),
-        (time(0, 0, 10, tzinfo=timezone.utc), "00:00:10Z"),
+        (time(0, 0, 10, tzinfo=UTC), "00:00:10Z"),
     ],
 )
 

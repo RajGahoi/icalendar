@@ -448,7 +448,7 @@ class Parameters(CaselessDict[str | list[str]]):
                 result[key] = (
                     string_values[0] if len(string_values) == 1 else string_values
                 )
-            except ValueError as exc:  # noqa: PERF203
+            except ValueError as exc:
                 raise ValueError(
                     f"{param!r} is not a valid parameter string: {exc}"
                 ) from exc

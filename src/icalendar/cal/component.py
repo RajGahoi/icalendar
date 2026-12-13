@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from io import BytesIO
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, BinaryIO, ClassVar, Literal, overload
@@ -911,7 +911,7 @@ class Component(CaselessDict):
 
         :meta private:
         """
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
     uid = uid_property
     comments = comments_property

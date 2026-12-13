@@ -4,7 +4,7 @@ A crafted REPEAT value on a VALARM component could exhaust memory or CPU.
 See https://github.com/PyCalendar/icalendar/security/advisories/GHSA-qjcq-q7h7-r74v
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -12,8 +12,6 @@ import icalendar.config as cfg
 from icalendar import Alarm
 from icalendar.alarms import Alarms
 from icalendar.prop.integer import vInt
-
-UTC = timezone.utc
 
 
 def _repeating_alarm(repeat: int) -> Alarm:

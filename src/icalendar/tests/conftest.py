@@ -7,7 +7,7 @@ import uuid
 import xml.etree.ElementTree as ET
 import zoneinfo
 from collections.abc import Generator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import Mock
 from zoneinfo import ZoneInfo
@@ -213,9 +213,7 @@ def freebusy(tzp):
     return DataSource.from_folder(FREEBUSY_FOLDER, FreeBusy)
 
 
-@pytest.fixture(
-    params=PYTZ_UTC + [ZoneInfo("UTC"), tz.UTC, tz.gettz("UTC"), timezone.utc]
-)
+@pytest.fixture(params=PYTZ_UTC + [ZoneInfo("UTC"), tz.UTC, tz.gettz("UTC"), UTC])
 def utc(request, tzp):
     return request.param
 
@@ -518,7 +516,7 @@ def doctest_import(name, *args, **kw):
 
 
 NOW = datetime(2025, 5, 17, 8, 6, 12)
-NOW_UTC = NOW.replace(tzinfo=timezone.utc)
+NOW_UTC = NOW.replace(tzinfo=UTC)
 UID_DEFAULT = "d755cef5-2311-46ed-a0e1-6733c9e15c63"
 DEFAULT_PRODID = "-//PyCalendar//icalendar//7.0.0//EN"
 

@@ -19,7 +19,7 @@ VProp = TypeVar("VProp")
 # TODO: Trying to solve typing issues: https://stackoverflow.com/q/80005905/1320237
 
 
-def from_xcal_wrapper(
+def from_xcal_wrapper[VProp](
     func: Callable[[type[VProp], XCalParser, Parameters], VProp],
 ) -> Callable[[type[VProp], XCalParser | ElementAdapter | Element], VProp]:
     """Wrap a property's ``from_xcal()`` with convenience functions.
