@@ -58,7 +58,7 @@ class vBinary:
         """The Base64-encoded string view of this value.
 
         This is the same string that :meth:`to_ical` produces, exposed as
-        a plain :class:`str` instead of :class:`bytes` so you don't need to
+        a plain :class:`str` instead of ``bytes`` so you don't need to
         call :func:`base64.b64encode` yourself. See :issue:`1550`.
 
         Returns:
@@ -72,7 +72,6 @@ class vBinary:
 
         The decoded raw bytes are stored in :attr:`~icalendar.prop.binary.vBinary.bytes`, so non-UTF-8
         payloads round-trip losslessly.
-
 
         Parameters:
             value: A Base64-encoded string.
@@ -99,11 +98,17 @@ class vBinary:
         return f"data:{quote(media_type, safe='/;=')};base64,{self.base64data}"
 
     def __eq__(self, other: object) -> bool:
-        """self == other"""
+        """self == other
+
+        :meta private:
+        """
         return isinstance(other, vBinary) and self.bytes == other.bytes
 
     def __hash__(self) -> int:
-        """Hash of the vBinary object."""
+        """Hash of the vBinary object.
+
+        :meta private:
+        """
         return hash(self.bytes)
 
     @classmethod
@@ -160,10 +165,11 @@ class vBinary:
     @classmethod
     @from_xcal_wrapper
     def from_xcal(cls, parser: XCalParser, params: Parameters) -> Self:
-        """Parse xCal from :rfc:`6321`.
+        """Parse xCal according to :rfc:`6321`.
 
         Parameters:
-            xml: The XML to parse or a parser.
+            parser: Required. The xCal to parse or a parser.
+            params: Required. The parameters of the xCal element.
 
         Raises:
             ~error.XCalParsingError: If the provided xCal is invalid.

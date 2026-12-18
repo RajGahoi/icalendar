@@ -11,29 +11,209 @@ Change log
 
 .. towncrier release notes start
 
+8.0.0a1 (2026-11-20)
+--------------------
+
+Breaking changes
+~~~~~~~~~~~~~~~~
+
+- Serialized :rfc:`5545` TEXT values no longer emit control characters such as NUL. Parsing stays open so problematic files can still be read; :class:`~icalendar.prop.text.vText` removes leftover CONTROLs when constructed so both :meth:`~icalendar.prop.text.vText.to_ical` and :meth:`~icalendar.prop.text.vText.to_jcal` stay valid. I used AI to assist me with this change. @Dmao233 :issue:`1712`
+- :meth:`icalendar.Alarm.new` now requires ``action`` and ``trigger`` so it always creates an RFC 5545-compliant alarm. I used OpenAI Codex to assist with this change. @fankcoder :issue:`1783`
+- Changed the default ``PRODID`` from ``-//collective//icalendar//<version>//EN`` to ``-//PyCalendar//icalendar//<version>//EN`` to match the repository's new home. @SashankBhamidi
+
+
+Removals and deprecations
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Deprecated ``icalendar.parser.parameter.single_string_parameter`` as a private function for icalendar version 8. The function has been renamed to ``_single_string_parameter`` and is not part of the public API. I used AI to assist me with this change. @Morningstar202604 :issue:`1011`
+- Removed functions deprecated for removal in icalendar 8: ``escape_char``, ``escape_string``, ``foldline``, ``unescape_char``, ``unescape_string``. @niccokunzmann :issue:`1011`
+- Deprecated ``icalendar.parser.parameter.rfc_6868_escape`` and ``icalendar.parser.parameter.rfc_6868_unescape`` as private functions for icalendar version 9. They have been renamed to ``_rfc_6868_escape`` and ``_rfc_6868_unescape`` and are not part of the public API. @BrenoLois :issue:`1011`
+- Passing a file path as a ``str`` to :meth:`~icalendar.cal.component.Component.from_ical` no longer reads that file implicitly. ``str`` and ``bytes`` values are now parsed as iCalendar data only. Instead, use :class:`pathlib.Path` to read data from a file. This hardens parsing of untrusted input against unintended local file reads. I used AI to assist me with this change. @uwezkhan :pr:`1362`
+
+
+New features
+~~~~~~~~~~~~
+
+- Added the :attr:`vDate.ical_value <icalendar.prop.dt.date.vDate.ical_value>` property to :class:`vDate <icalendar.prop.dt.date.vDate>`, which returns the :class:`datetime.date` it represents. I used AI to assist me with this change. @HannaEpelboim :issue:`876`
+- Added and documented the property :attr:`vDatetime.ical_value <icalendar.prop.dt.datetime.vDatetime.ical_value>`. I used Claude AI (Sonnet 5.5) to assist me with this change. @Mrbozz :issue:`876`
+- Created the :attr:`vDuration.ical_value <icalendar.prop.dt.duration.vDuration.ical_value>` property. I used AI to help with this change. @arrudagba :issue:`876`
+- Added xCal support per :rfc:`6321`, including ``to_xcal()`` and ``from_xcal()`` on all property types and components. @niccokunzmann :issue:`1135`
+- Allowed attendee properties to accept plain and ``mailto:``-prefixed email strings, which are converted to :class:`~icalendar.prop.cal_address.vCalAddress` objects automatically. I used OpenAI Codex with GPT-5 to help implement, document, and verify this change. @SyedIshmumAhnaf :issue:`1593`
+- Added :attr:`attachments <icalendar.cal.event.Event.attachments>` to access the :rfc:`5545#section-3.8.1.1` ``ATTACH`` property of :class:`~icalendar.cal.event.Event`, :class:`~icalendar.cal.todo.Todo`, :class:`~icalendar.cal.journal.Journal`, and :class:`~icalendar.cal.alarm.Alarm`. I used Claude Sonnet 4.6 to assist me with the changes made in this PR. @VedantPatel04 :issue:`1613`
+- Added a ``RESOURCES`` property to both :meth:`Event.new <icalendar.cal.event.Event.new>` and :meth:`Todo.new <icalendar.cal.todo.Todo.new>` constructors through the use of a ``resources`` parameter per :rfc:`5545#section-3.8.1.10`. I used AI to assist with this change. @SemTiOne :issue:`1667`
+- Added the public :class:`~icalendar.enums.ACTION` string enum for :rfc:`5545#section-3.8.6.1` alarm actions. :meth:`Alarm.new <icalendar.cal.alarm.Alarm.new>`, :meth:`Alarm.new_display <icalendar.cal.alarm.Alarm.new_display>`, :meth:`Alarm.new_audio <icalendar.cal.alarm.Alarm.new_audio>`, and :meth:`Alarm.new_email <icalendar.cal.alarm.Alarm.new_email>` now use the enum values in their type hints and construction paths while preserving string compatibility. OpenAI Codex (GPT-5) assisted with interpreting review feedback and updating this entry; the final change was manually verified. @1cbyc :issue:`1784`
+- Create :class:`~icalendar.prop.request_status.vRequestStatus` with convenience methods for parsing and creation. @niccokunzmann :pr:`1789`
+- Added xCal serialization for ``vUid`` so UID values are emitted as ``text`` elements. AI-assisted: GPT-5.6 Sol was used to review the tests. The final change was manually verified. @josemmiranda04 :issue:`1819`
+- Added a ``count`` property accessor to :class:`~icalendar.prop.recur.recur.vRecur` for getting, setting, and deleting the ``COUNT`` part of a recurrence rule. I used Claude (Anthropic, Claude Sonnet 5) to help implement, test, and document this change. @kksingh000 :issue:`1851`
+- Added a ``wkst`` property accessor to :class:`~icalendar.prop.recur.recur.vRecur` for getting, setting, and deleting the ``WKST`` part of a recurrence rule. I used AI to assist with this change. @iveteamorim :issue:`1851`
+- Added an ``EMAIL`` parameter accessor to :class:`~icalendar.prop.cal_address.vCalAddress`, distinct from the calendar address's ``email`` property. I used OpenAI Codex to assist with this change. @bohuis686-creator :issue:`1891`
+- Added ``vBinary.uri`` for :rfc:`2397` base64 data URIs using the current ``FMTTYPE`` or an ``application/octet-stream`` fallback. I used AI to assist with this change. @Ehsan-hash :issue:`1895`
+- Added vCalAddress objects compare by email address, ignoring case and an optional mailto: prefix. I used AI to assist me with this change. @HappyLeslieAlexander :issue:`1896`
+- Add :meth:`~icalendar.prop.cal_address.vCalAddress.has_email` to match either the calendar address or its ``EMAIL`` parameter, ignoring case and an optional ``mailto:`` prefix. I used OpenAI Codex to assist with this change. @bohuis686-creator :issue:`1916`
+- Added the ``uri`` property to :class:`~icalendar.prop.cal_address.vCalAddress`. It returns the ``mailto:`` link. Prepared with AI assistance (Claude); reviewed and tested locally. @DEVJHAWAR11 :issue:`1916`
+- Added :meth:`StrEnum.get() <icalendar.enums.StrEnum.get>`, which returns the member with the given value, or ``None`` or a default value if no member has that value, without raising :class:`ValueError`. The lookup is case-insensitive. This is available on all enums, for example ``PARTSTAT.get("ACCEPTED")``. AI-assisted: Claude Opus 5.5 via Claude Code was used as a tutor for my code review, writing tests and for proper docstrings. I reviewed and verified the final changes. @FeJo5952 :issue:`1921`
+- Added the XML property from :rfc:`6321#section-4.2`. Previously, it was parsed as an unknown value, and xCal elements in other namespaces became incorrect properties. Now, its TEXT value is a :class:`~icalendar.prop.xml.vXml`, which is written as the XML element in xCal. Use :attr:`Component.XML <icalendar.cal.component.Component.XML>` to access it in any component. I used Claude Opus 5.5 to investigate and draft this change under my direction, and I take responsibility for reviewing and validating it. @Sufiyan-MSA :issue:`1931`
+- Added ``PENDING`` and ``FAILED`` task statuses from :rfc:`10051#section-11.2` to :class:`~icalendar.enums.STATUS`, and the ``FAILED`` participant status from :rfc:`10051#section-9.1` to :class:`~icalendar.enums.PARTSTAT`. I used OpenAI Codex to assist with this change. @bohuis686-creator :issue:`2055`
+
+
+Bug fixes
+~~~~~~~~~
+
+- Retyped the shared start, end, and duration helpers in :mod:`icalendar.attr` to accept ``Event`` or ``Todo`` instead of ``Component``. Removed the unreachable narrowing check left over from retyping. Runtime behavior is unchanged. Drafted with Claude Sonnet 5, reviewed by me. @SemTiOne :issue:`897`
+- :class:`~icalendar.prop.broken.vBroken` properties now serialize as :rfc:`7265#section-7.1` ``unknown`` values and survive jCal round-trips. @cakeni :issue:`1084`
+- Added ``uid``, ``summary``, ``description``, and ``attendees`` pass-through properties to ``AlarmTime``, delegating to the underlying ``Alarm``. Also added a completeness test ensuring future lowercase ``Alarm`` properties are either mirrored onto ``AlarmTime`` or explicitly documented as excluded in ``INTENTIONALLY_EXCLUDED_ALARM_PROPERTIES``. Part of #1421. I used AI to assist me with this change. @nihirborkar17 :issue:`1421`
+- Changed :attr:`vTime.from_ical <icalendar.prop.dt.time.vTime.from_ical>` and :meth:`vDuration.from_ical <icalendar.prop.dt.duration.vDuration.from_ical>` to raise :exc:`~icalendar.error.ICalParsingError` for invalid iCalendar TIME and DURATION values while preserving the malformed input on the exception. I used ChatGPT GPT-5.6 Sol to help analyze the affected parsing paths, debug test failures, and review the implementation and tests. @sairex53 :issue:`1448`
+- Test that the released files include :file:`funding.json`. @niccokunzmann :issue:`1493`
+- Replaced ``assert`` statements used for runtime validation in :class:`~icalendar.parser.content_line.Contentline` and in the internal ``_escape_char``, ``_unescape_char``, and ``_foldline`` helpers of :mod:`icalendar.parser.string` with explicit ``raise`` statements. ``assert`` is removed by Python's ``-O`` optimization flag, so these guards were previously silently skipped under ``-O``, allowing an unescaped newline to reach :meth:`~icalendar.parser.content_line.Contentline.to_ical` and produce output that violates :rfc:`5545#section-3.1`'s content line structure. The guards now raise :exc:`ValueError` for invalid newline content and :exc:`TypeError` for invalid argument types, regardless of the interpreter's optimization level. AI disclosure: I used Claude (Anthropic, Sonnet 5, via Claude Code) to research the issue, draft this change, and write its tests; I reviewed and validated the output locally, including manual verification under ``python -O``. @gagana2023 :issue:`1532`
+- Emit :class:`~icalendar.error.GloballyUniqueTZIDGuessed` on every lookup of a globally unique TZID (:rfc:`5545#section-3.2.19`), including lookups served from the TZID cache. Previously only the first lookup on a ``TZP`` instance warned: the guessed timezone was cached under the cleaned ID, so repeated lookups returned silently, which also made ``test_timezone_id_resolves`` order-dependent and fail in pytz-free environments. Drafted with AI assistance; reproduced, reviewed, and verified by the author. @codeAnqiang-ma :issue:`1660`
+- Source distributions now include all files required to run their test suite, and CI verifies them outside the repository checkout. I used OpenAI Codex based on GPT-5 to assist with this change. @ryux1 :issue:`1708`
+- TEXT property values now reject :rfc:`5545` control characters such as NUL on parse instead of passing them through to serialized output. Invalid lines are collected in ``errors`` or raise, like invalid parameter values. @abhijeet117 :issue:`1712`
+- Fixed the inconsistent behavior of multi-value string list properties where appended items would be dropped from some properties but persisted for others. These properties include ``refids``, ``concepts``, and ``related_to``. Now appending items to list properties in a component persists for all of them. I used Claude 3.5 Sonnet to assist me with this change. @apurva1094 :issue:`1722`
+- Changed :meth:`vDate.from_ical <icalendar.prop.dt.date.vDate.from_ical>` and :meth:`vDatetime.from_ical <icalendar.prop.dt.datetime.vDatetime.from_ical>` to raise :exc:`~icalendar.error.ICalParsingError` for invalid DATE and DATE-TIME values, preserving the malformed input on the exception. I used AI to assist with understanding the issue, debugging, and reviewing the tests and implementation. @sairex53 :issue:`1759`
+- Fix Alarm.new_email attendee validation to filter out None and empty string values and reject invalid attendee sequences. I used AI to assist me with this change. @apurva1094 :issue:`1783`
+- Return a zero duration for a VTODO that has DUE but no DTSTART, instead of raising IncompleteComponent. I used AI to assist me with this change. @tayfuryldz :issue:`1786`
+- Preserved ``Self`` return annotations at runtime so API documentation no longer renders them as ``None``, and fixed runtime resolution of ``TypeGuard`` and ``TypeIs`` return annotations in datetime helpers. AI assistance was used to diagnose the missing annotations and draft the fixes and regression tests. @kudala-bharani :issue:`1790`
+- Changed duplicated singleton UTC properties to return the earliest valid timestamp. In duplicate lists, siblings that fail to decode no longer block a valid value; :exc:`~icalendar.error.InvalidCalendar` is raised when no valid value exists. Stored duplicates still serialize, and explicit ``VALUE=TEXT`` and ``VALUE=UNKNOWN`` values decode as before. This earliest-value policy applies to all consumers of the singleton UTC accessor. Drafted with Claude Sonnet 5, reviewed by me. @SemTiOne :issue:`1795`
+- Fixed type hints of :meth:`~icalendar.timezone.tzp.TZP.localize` and :meth:`~icalendar.timezone.tzp.TZP.localize_utc` so they consistently accept :class:`datetime.date`, :class:`datetime.datetime`, and :class:`datetime.time`. Both now return a ``datetime`` for ``date``/``datetime`` input and a ``time`` for ``time`` input. ``TZP.localize(some_date, None)`` no longer raises :exc:`TypeError`. I used Claude (Anthropic) to help draft this change and its tests; I reviewed and validated the changes locally. @SUJAYSAKHARE22 :issue:`1802`
+- Normalized the dateutil ``byweekday`` alias to the RFC ``BYDAY`` rule part during iCalendar and jCal recurrence conversion. I used AI to assist with this change. @Solaris-star :issue:`1854`
+- Properties with quoted parameter values that contain an escaped double quote now treat it as a literal quote instead of being silently dropped. I used AI to assist me with this change. @Pushpak731 :issue:`1870`
+- :class:`~icalendar.cal.component_factory.ComponentFactory` no longer creates component classes for names that are not valid iCalendar tokens (:rfc:`5545#section-3.6`), so invalid component names are rejected when parsing iCalendar, jCal, and xCal. jCal component names must also be lowercase (:rfc:`7265#section-3.3`). The value of a ``BEGIN`` line was used as the XML element name in :meth:`~icalendar.cal.component.Component.to_xcal`, so a name containing ``<`` or ``>`` injected elements into the xCal output and produced XML that is not well-formed. An invalid name now raises :exc:`~icalendar.error.ICalParsingError`, :exc:`~icalendar.error.JCalParsingError`, or :exc:`~icalendar.error.XCalParsingError`. :func:`~icalendar.parser.validate_token` now raises the new :exc:`~icalendar.error.InvalidToken`, a subclass of :exc:`~icalendar.error.InvalidCalendar`, and rejects non-ASCII characters in names, as :rfc:`5545#section-3.1` allows only ASCII letters, digits, and hyphens. I used AI to assist me with this change. @alhudz :issue:`1888`
+- Fixed :meth:`vCalAddress.to_xcal() <icalendar.prop.cal_address.vCalAddress.to_xcal>` from writing characters that are disallowed in XML. The value now goes through the same filter as the text and URI types, and that filter also removes ``U+FFFE`` and ``U+FFFF``. I used AI (Claude Opus 5.5, via Claude Code) to find this bug, write the fix, and write its tests; I reviewed and validated the output. @alhudz :issue:`1888`
+- Serialized jCal recurrence rule parts in canonical order, matching iCal and xCal serialization. I used OpenAI GPT-5 Codex to assist with this change. @nightcityblade :issue:`1928`
+- Fixed unpickling of enum members whose name differs from their value, such as ``PARTSTAT.IN_PROCESS``, which raised :class:`ValueError`. AI-assisted: Claude Opus 5.5 via Claude Code was used as a tutor to explain the bug and review my fix and tests. I reviewed and verified the final change. @FeJo5952 :issue:`1960`
+- Kept calendar URLs ahead of the name and X-WR compatibility properties during serialization. I used OpenAI Codex to assist with this change. @jihtsan :issue:`1968`
+- Fixed iCalendar and jCal serialization of recurrence rules with ``UNTIL`` dates or date-times parsed from xCal. AI assisted with diagnosis, implementation, and regression tests. @jihtsan :issue:`1986`
+- Fixed :class:`~icalendar.prop.float.vFloat` and :class:`~icalendar.prop.geo.vGeo` to write very small and very large numbers without an exponent, instead of, for example, ``GEO:1e-05;-2e-05``. The FLOAT value type of :rfc:`5545#section-3.3.7` does not allow an exponent. @fermsp :issue:`2136`
+- :meth:`vRecur.from_jcal <icalendar.prop.recur.recur.vRecur.from_jcal>` and :meth:`vRecur.from_xcal <icalendar.prop.recur.recur.vRecur.from_xcal>` now reject a semicolon or comma in the text value of a recurrence rule part, such as ``RSCALE`` or an unknown ``X-`` part. The recurrence rule value type has no escaping, so such a value added new rule parts, for example ``COUNT`` or ``FREQ``, once the calendar was converted to iCalendar and parsed again. I used AI to assist me with this change. @alhudz
+- Allow :meth:`TZP.localize <icalendar.timezone.tzp.TZP.localize>` to localize :class:`~datetime.date` to floating :class:`datetime.datetime`. @niccokunzmann
+- Correct the return type annotation of ``Parameters.value`` and ``Parameters.tzid``. @niccokunzmann
+- Fixed :class:`~icalendar.cal.lazy.LazyCalendar` ending a lazily parsed component at the first ``END`` line with its name, so a component nested inside a component with the same name, such as an ``X-`` component, no longer makes parsing fail with ``END encountered without an accompanying BEGIN!``. I used AI to assist me with this change. @alhudz
+- Fixed the quadratic run time of :meth:`Component.to_xcal <icalendar.cal.component.Component.to_xcal>` and :attr:`vXml.element <icalendar.prop.xml.vXml.element>` for an ``XML`` property whose XML declaration contains a long run of whitespace. I used AI to assist me with this change. @shamsManna
+- Quote parameter values that end with a backslash when serializing. The parser reads a backslash outside of double quotes as an escape character, so an unquoted ``CN=Mallory\`` swallowed the following delimiter, merging the next parameter or the property value into it when the output was parsed again. I used AI to assist me with this change. @alhudz
+
+
+Documentation
+~~~~~~~~~~~~~
+
+- Added and documented the usage example for :meth:`Calendar.example <icalendar.cal.calendar.Calendar.example>`. I used OpenAI Codex (GPT-5) to help identify and draft this documentation change, then reviewed and verified the output locally. @cananoo :issue:`743`
+- Showed Calendar.example, Event.example and Timezone.example in their class docstrings; fixed the Timezone.example return annotations. Drafted with Claude Sonnet 5, reviewed by me. @SemTiOne :issue:`743`
+- Added a return type annotation to :func:`~icalendar.parser.unescape_backslash`. I used OpenAI GPT-5.6 Sol to help locate issue #938 and understand the function before implementing and testing the change. @goAuD :issue:`938`
+- Improved the ``Timezone._extract_offsets`` docstring to use Google-style documentation. I used ChatGPT GPT-5.6 Sol to assist with wording review and contribution workflow guidance. @bpiper02 :issue:`1072`
+- Clarified the :meth:`~icalendar.cal.timezone.Timezone.from_tzinfo` parameters and date range in the API documentation. I used OpenAI Codex (GPT-6) to assist with drafting and validation. @Y2XNishan :issue:`1072`
+- Converted the ``icalendar.cal.component.Component._encode`` docstring from the default Sphinx markup to the project's Google-style format. I used AI (Claude) to help draft the docstring and this entry. @harsh8968 @stevepiercy :issue:`1072`
+- Applied Google style to the docstring of :meth:`Component.walk <icalendar.cal.component.Component.walk>`. AI-assisted: Claude Opus 5.5 drafted the docstring and made the edits at my request; I reviewed the diff against the code. @thackerdaksh28-ai :issue:`1072`
+- Converted the docstring of ``Timezone._make_unique_tzname``, :meth:`Timezone.to_tz <icalendar.cal.timezone.Timezone.to_tz>`, :meth:`Timezone.from_tzid <icalendar.cal.timezone.Timezone.from_tzid>` to Google style and added type hints. I used claude Opus5.5 for wording and checked the results. @zexi25 :issue:`1072`
+- Documented the constructor parameters of :class:`~icalendar.prop.boolean.vBoolean` and clarified the difference between constructor values and :meth:`~icalendar.prop.boolean.vBoolean.from_ical`. AI (DeepSeek-V4.1-Flash-1017) was used to assist with drafting and reviewing the documentation. @TheresaYuki :issue:`1118`
+- Fixed the display of the overloaded method :meth:`TZP.localize <icalendar.timezone.tzp.TZP.localize>`. @stevepiercy :issue:`1140`
+- Fixed the broken ``vXmlReference`` cross-references in the documentation style guide. AI-assisted: ChatGPT (GPT-5.6 Sol) was used to help identify and review the broken Sphinx reference. The final change was manually verified. @josemmiranda04 :issue:`1158`
+- Fixed broken cross-references to private functions in :mod:`icalendar.parser.property` and :mod:`icalendar.parser.string` by rendering them as code instead of unresolved links. AI-assisted: GPT-5.6 Sol was used to review the broken Sphinx references. The final change was manually verified. @josemmiranda04 and @stevepiercy :issue:`1158`
+- Fixed three broken cross-references to :meth:`Component.add <icalendar.cal.component.Component.add>`. I used Claude Code (Auto mode) to assist with the changes, and verified the result. @Mayeen4536 :issue:`1158`
+- Fixed broken and standardized Sphinx cross-references to Python objects throughout the code base, including ``~icalendar.Component.``, unqualified class and method references, and ``~error.``. @morning-verlu :issue:`1158`
+- Fix the `Component.from_jcal` link in `icalender.prop.factory.py`, it was annotated as a func: instead of meth:. Used AI (Codex, GPT-5) for the initial screening through the page to identify broken links. Further double-checked myself. Also asked about typical issues with Sphinx. @jevonks :issue:`1158`
+- Fixed broken documentation links to :class:`~icalendar.cal.event.Event` and :class:`~icalendar.cal.todo.Todo` in :class:`~icalendar.prop.recur.recur.vRecur` docstring. @dyno511 :issue:`1158`
+- Replaced RFC copy-paste and expanded docstrings in both the classes :class:`~icalendar.cal.lazy.LazyCalendar` and :class:`~icalendar.cal.lazy.ParsedSubcomponentsStrategy` and their methods. I used AI to assist with this change. @SemTiOne :issue:`1244`
+- Replaced the terse ``Todo.start`` and ``Todo.end`` setter docstrings with Pythonic summaries, parameters, and cross-references. I used AI to assist with drafting this change. @shubgit07 :issue:`1244`
+- Added a make target and documented how to test whether docstrings have a valid structure. @stevepiercy :issue:`1481`
+- Added mention of Coveralls access and configuration to maintenance documentation. @stevepiercy :issue:`1556`
+- Added a reminder to extend the upgrade guide when introducing breaking changes. @niccokunzmann :issue:`1595`
+- Correct version directives from 7.2.3 to 7.3.0. @niccokunzmann :issue:`1595`
+- Added version 8.0.0 section to the upgrade guide. @niccokunzmann :issue:`1595`
+- Added ``new-version`` make target to calculate the new version of icalendar. @niccokunzmann :issue:`1595`
+- Corrected the ``DTEND`` docstring on ``Availability`` and ``Available``, which read "Start of the component." after being copied from ``DTSTART``, and dropped each timestamp property's self-reference from its own "See also" list. ``single_utc_property`` no longer composes part of each property's docstring from the property name. Every affected property :issue:`1650`
+- Moved the ``RSVP`` parameter documentation from a generated property docstring to a static attribute docstring. I used OpenAI Codex with GPT-5 to assist with this change. @floze-the-genius :issue:`1650`
+- Added :file:`docs/conf.py` to commit during release. @niccokunzmann :issue:`1681`
+- Added and documented the usage of the :program:`make test-dist` command to build and check the distribution files. I used AI to assist with this change. @cananoo :issue:`1706`
+- Rewrote the ``COMMENT`` and ``CONTACT`` property docstrings in :mod:`icalendar.attr` to follow the project's Python docstring style guide, replacing copy-pasted RFC text with Pythonic summaries, ``:rfc:`` cross-references, and runnable examples. These properties are shared by ``Event``, ``Todo``, ``Journal``, ``Calendar``, and the availability components, so a single change improves many tracked docstring items at once. Prepared with AI assistance; reviewed and tested locally. @ranjanssgj :pr:`1727`
+- Fixed broken documentation links to :class:`~icalendar.cal.availability.Availability` and :attr:`~icalendar.cal.calendar.DEFAULT_PRODID`. I used AI to assist me with this change. @Mohammed-Ahmed7 :pr:`1732`
+- Updated the Contribute guide to state that change log entries should be written on a single line. @stevepiercy :issue:`1737`
+- Added mention of chat space and room to the :file:`README.rst` and Contribute guide. @stevepiercy :issue:`1740`
+- Documented the ``Component.errors`` attribute on the class so that it appears in the API reference. I used AI to assist me with this change. @Primav3ra :issue:`1787`
+- Fixed the documentation build by using the `IDEs?` vale spelling entry. @sandeep780049 :pr:`1814`
+- Added type hints to :class:`~icalendar.caselessdict.CaselessDict` and :class:`~icalendar.parser.parameter.Parameters`. ``CaselessDict`` is now generic over the value type, with keys typed as ``str``. ``Parameters`` sets the value type to ``str``. @Aditi0004 :issue:`1858`
+- Reorganized the examples of how to contribute into categorized sections and highlighted the Matrix chat in the Contribute guide. I used AI to assist me with this change. @titas-mahato :issue:`1865`
+- Corrected the development guide's invalid Git option for opting out of pre-commit checks. AI assistance: Codex (GPT-6) helped prepare and verify this change. @WuLoong666 :issue:`1936`
+- Updated documentation of usage of Read the Docs pull request preview and visual diff features. @stevepiercy :issue:`2067`
+- Build the news fragments through Read the Docs preview for visual comparison and syntax validity, and updated documentation. @stevepiercy :issue:`2068`
+- Documented how to represent Python and RFC objects with either Sphinx cross-references, inline literals, or ordinary text. Documented changed format of giving oneself credit in a change log entry. :user:`stevepiercy` :issue:`2069`
+- Bumped sphinx-design to v0.8.0, and updated syntax. Added documentation for how to :ref:`manage-dependencies`. @stevepiercy :pr:`2092`
+- Remove all mention of Hacktoberfest from documentation and repository labels. @stevepiercy :issue:`2093`
+- :mod:`icalendar.attr` submodule is now a subpackage. @stevepiercy
+- Added configuration for Sphinx extension :program:`sphinx-llms-txt` to exclude automatically generated files for the documentation. @stevepiercy
+- Added more guidance on how to disclose AI use in the change log. @niccokunzmann
+- Cleaned up broken cross-references in :file:`CHANGES.rst`. @stevepiercy
+- Cleaned up minor spelling and formatting in Fuzz testing. Added spelling terms to Vale to ensure proper casing of Python and python-icalendar. @stevepiercy
+- Fixed Vale check by adding entries to :file:`accept.txt` and overriding Microsoft's style with a custom style that allows a single letter within quotes followed by a comma or period. @stevepiercy
+
+
+Internal changes
+~~~~~~~~~~~~~~~~
+
+- Changed the custom component names in the test calendars for :issue:`178` and in :doc:`../how-to/custom-components` to names that start with ``X-``, so that they are valid iCalendar. I used AI to help with this change. @arrudagba :issue:`431`
+- Removed the untested ``__main__`` benchmark block from ``icalendar.cal.lazy``. Drafted with Claude Sonnet 5, reviewed by me. @SemTiOne :issue:`641`
+- Removed a redundant type check from :meth:`Parameters.to_ical <icalendar.parser.parameter.Parameters.to_ical>`. I used AI to assist with this change. @AthosTomich :issue:`641`
+- Renamed the internal ``get_equivalent_tzids`` helper to ``_get_equivalent_tzids`` for icalendar version 8. It was never part of the public API (not listed in ``__all__``), so no deprecation warning was added. I used AI to assist me with this change. @Solaris-star :issue:`1011`
+- Added a test that every property type preserves its parameters through a jCal ``to_jcal``/``from_jcal`` round-trip. I used AI (Claude Opus 4.8) to assist me with this change. @Ashishjob :issue:`1553`
+- Do not profile certain contributors when they open an issue or a pull request. @niccokunzmann :issue:`1580`
+- Run the slow PyPy test job only after changes are merged or pushed to ``main`` instead of on pull request approvals, release branches, tags, or scheduled workflows. I used GPT-5.6 to assist with the workflow condition and regression tests. @Solaris-star :issue:`1590`
+- Migrated the CI matrix tests to the three-argument event path, added ``pull_request_review`` PyPy cases in tests, and simplified the logic for when PyPy is tested in CI without changing that it runs only on a push to ``main``. Drafted with Claude Sonnet 5, reviewed by me. @SemTiOne :issue:`1590`
+- Adjusted CI tests to run on the 8.x branch. @niccokunzmann :issue:`1595`
+- Replaced gh-profiler with `agent-scan <https://github.com/MatteoGabriele/agentscan-action>`__ in GitHub workflows. @stevepiercy :issue:`1611`
+- Included the full parameter list in the fuzzer log output for test reproduction. I used AI to assist me with this change. @webdevsamran :issue:`1758`
+- Reworked how the fuzzer decides which exceptions to ignore. It now uses a list of ``Predicate`` objects. The current check became the first predicate, and its behavior did not change. I used AI to help with this change. @arrudagba :issue:`1759`
+- Fixed ruff CI check. @stevepiercy :pr:`1838`
+- Selected the jCal parser from the value format instead of trying parsers in sequence. This avoids unnecessary parser calls for date, time, and duration values without changing parsed results. Assisted by GPT-6 Luna. @SemTiOne :issue:`1850`
+- Silenced ``GloballyUniqueTZIDGuessed`` warnings in the test suite. I used AI to assist me with this change. @ump45nose :issue:`1868`
+- Raised the PR-quality failure threshold and replaced the failure message with neutral guidance. Assisted by GPT-6 Luna. @SemTiOne :issue:`1907`
+- Added a test that every Sphinx version directive uses a released version tag or the ``0.0.0`` placeholder, and changed the ``vBinary`` removal directive from the unreleased ``8.0.0`` to ``0.0.0``. Reviewed by GPT-6 Luna. @SemTiOne :issue:`2026`
+- Removed the reStructuredText heading from ``LICENSE.rst`` so that GitHub detects the project's license as BSD-2-Clause. I used AI (Claude) to assist me in drafting the issue and this pull request; the fix was tested by @stevepiercy. @Arsalan900 :issue:`2064`
+- Bumped the following actions: actions/upload-artifact 7.0.1 -> 7.0.2, github/codeql-action/upload-sarif 4.39.0 -> 4.39.1, astral-sh/setup-uv 10.0.1 -> 10.3.2, actions/setup-python 7.0.0 -> 7.1.0, actions/download-artifact 8.0.1 -> 8.0.2. @dependabot, @stevepiercy
+- Fix the link to make format in ruff CI.
+- Moved the repository from the Collective to the PyCalendar organization on GitHub, and updated links, badges and the documentation to point to https://github.com/PyCalendar/icalendar. See `collective/Collective#1978 <https://github.com/collective/Collective/issues/1978>`_. @SashankBhamidi
+- Releases now publish to PyPI with Trusted Publishing instead of a stored API token. @SashankBhamidi
+- Removed @SashankBhamidi from :file:`CODEOWNERS` for specific paths. @SashankBhamidi
+- Switched to use the recommended GitHub Action :program:`zizmorcore/zizmor-action` from installing :program:`zizmor` via pip. @stevepiercy
+- Upgrade uv an pip to save versions. @niccokunzmann
+
+
+Other tasks
+~~~~~~~~~~~
+
+- :issue:`698`, :issue:`938`, :issue:`1592`, :issue:`1637`, :issue:`1659`, :issue:`1690`, :issue:`1695`, :issue:`1707`, :issue:`1709`, :pr:`1745`, :issue:`1757`, and :pr:`1844`
+- Commented out content under the Additional information section heading in the pull request template. @niccokunzmann
+- Update development dependencies zizmor and ai-prompt-auto-commit. @stevepiercy
+- Updated the Windows to Olson timezone mapping to v49. @stevepiercy
+- Updated the link to the changelog requirements and added "Contributes to" as issue reference option. @niccokunzmann
+
+
+Security fixes
+~~~~~~~~~~~~~~
+
+- Pinned GitHub Action steps to commit hashes across the workflows (cifuzz, ruff, tests, pr-quality, profile-contributors, uv-setup) to close the cache-poisoning and credential-persistence findings zizmor flagged. I used AI to assist me with this change. @vjymisal0 :issue:`1687`
+
+
 7.3.0 (2026-08-19)
 ------------------
 
 Removals and deprecations
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- :attr:`vBinary.obj <icalendar.prop.binary.vBinary.obj>` is deprecated in favor of :attr:`vBinary.bytes <icalendar.prop.binary.vBinary.bytes>`. It is retained as a lossy string view of the value for backward compatibility, and will be removed in icalendar 8. The ``test_ical_value_rejects_non_base64_characters`` test was removed because :attr:`vBinary.ical_value <icalendar.prop.binary.vBinary.ical_value>` no longer validates or decodes Base64. @uwezkhan (`Issue #1356 <https://github.com/PyCalendar/icalendar/issues/1356>`_)
+- :attr:`vBinary.obj <icalendar.prop.binary.vBinary.obj>` is deprecated in favor of :attr:`vBinary.bytes <icalendar.prop.binary.vBinary.bytes>`. It is retained as a lossy string view of the value for backward compatibility, and will be removed in icalendar 8. The ``test_ical_value_rejects_non_base64_characters`` test was removed because :attr:`vBinary.ical_value <icalendar.prop.binary.vBinary.ical_value>` no longer validates or decodes Base64. @uwezkhan :pr:`1356`
 
 
 New features
 ~~~~~~~~~~~~
 
-- Created an :meth:`~cal.journal.Journal.example` method for the :class:`~cal.journal.Journal` component and an :meth:`~cal.free_busy.FreeBusy.example` method for the :class:`~cal.free_busy.FreeBusy` component, added the :rfc:`5545` examples that they load, and documented their usage in both class docstrings. AI assistance: Kiro CLI with the claude-opus-5 model was used to draft this change. @Souptik96 (`Issue #743 <https://github.com/PyCalendar/icalendar/issues/743>`_)
-- Add :meth:`Alarm.new_display() <icalendar.cal.alarm.Alarm.new_display>`, :meth:`Alarm.new_audio() <icalendar.cal.alarm.Alarm.new_audio>`, and :meth:`Alarm.new_email() <icalendar.cal.alarm.Alarm.new_email>` factory methods for creating :rfc:`5545#section-3.6.6` VALARM components. @klouds27 (`Issue #865 <https://github.com/PyCalendar/icalendar/issues/865>`_)
-- :class:`~icalendar.prop.binary.vBinary` now stores the raw ``bytes`` of the value internally, so non-UTF-8 binary data round-trips losslessly. With the release of icalendar 7.1.0, and previous to this bug fix, :attr:`vBinary.ical_value <icalendar.prop.binary.vBinary.ical_value>` Base64-decoded the raw stored bytes and raised :class:`ValueError` for non-Base64 input. :attr:`vBinary.ical_value <icalendar.prop.binary.vBinary.ical_value>` now returns the raw stored bytes instead of Base64-decoding them, and no longer raises :class:`ValueError` for non-Base64 input. @uwezkhan (`Issue #1356 <https://github.com/PyCalendar/icalendar/issues/1356>`_)
-- Added :attr:`vBinary.bytes <icalendar.prop.binary.vBinary.bytes>`, exposing the raw binary value of a BINARY property. @uwezkhan (`Issue #1356 <https://github.com/PyCalendar/icalendar/issues/1356>`_)
-- Added the :exc:`~icalendar.error.ICalParsingError` exception as a public API for programmatic handling of iCalendar parsing failures. AI assistance: ChatGPT was used to help debug terminal errors encountered during development. @GAUTAMSANSWAL (`Issue #1536 <https://github.com/PyCalendar/icalendar/issues/1536>`_)
-- Created a script to automatically generate the :mod:`~icalendar.timezone.windows_to_olson` module from the Unicode Consortium's CLDR GitHub repository. Added lxml as a new development dependency. Added the target ``wo`` to the ``Makefile`` to generate the file from the root of the repository with ``make wo``. @stevepiercy (`Issue #1548 <https://github.com/PyCalendar/icalendar/issues/1548>`_)
-- Added :attr:`vBinary.base64data <icalendar.prop.binary.vBinary.base64data>`, a getter/setter for the Base64 string view of a BINARY property's value, so callers no longer need to call :func:`base64.b64encode` or :func:`base64.b64decode` manually. @gagana2023 (`Issue #1550 <https://github.com/PyCalendar/icalendar/issues/1550>`_)
-- Added :attr:`Alarm.ACTION <icalendar.cal.alarm.Alarm.ACTION>` and :attr:`AlarmTime.action <icalendar.alarms.AlarmTime.action>` access to the :rfc:`5545#section-3.8.6.1` ``ACTION`` property. I used OpenAI Codex with GPT-5 to assist with this change, then reviewed and tested the result. @bm1016bm-svg (`Issue #1569 <https://github.com/PyCalendar/icalendar/issues/1569>`_)
-- Record the exact CLDR commit used to generate the Windows-to-Olson timezone mapping and fetch the mapping from that pinned revision. I used AI to assist me with this change. @patrickswedish (`Issue #1575 <https://github.com/PyCalendar/icalendar/issues/1575>`_)
-- Used :meth:`vBinary.from_ical() <icalendar.prop.binary.vBinary.from_ical>` in :attr:`Image.data <icalendar.prop.image.Image.data>` for consistent Base64 validation, removing the manual :func:`base64.b64decode` call. @klouds27 (`Issue #1638 <https://github.com/PyCalendar/icalendar/issues/1638>`_)
-- Added ``REQUEST_STATUS`` property to :class:`~icalendar.cal.event.Event`, :class:`~icalendar.cal.todo.Todo`, :class:`~icalendar.cal.journal.Journal`, and :class:`~icalendar.cal.free_busy.FreeBusy` with ``request_status`` parameter in ``new()`` constructors per :rfc:`5545#section-3.8.8.3`. I used AI to assist with this change. @SemTiOne (`Issue #1666 <https://github.com/PyCalendar/icalendar/issues/1666>`_)
+- Created an :meth:`~cal.journal.Journal.example` method for the :class:`~cal.journal.Journal` component and an :meth:`~cal.free_busy.FreeBusy.example` method for the :class:`~cal.free_busy.FreeBusy` component, added the :rfc:`5545` examples that they load, and documented their usage in both class docstrings. AI assistance: Kiro CLI with the claude-opus-5 model was used to draft this change. @Souptik96 :issue:`743`
+- Add :meth:`Alarm.new_display() <icalendar.cal.alarm.Alarm.new_display>`, :meth:`Alarm.new_audio() <icalendar.cal.alarm.Alarm.new_audio>`, and :meth:`Alarm.new_email() <icalendar.cal.alarm.Alarm.new_email>` factory methods for creating :rfc:`5545#section-3.6.6` VALARM components. @klouds27 :issue:`865`
+- :class:`~icalendar.prop.binary.vBinary` now stores the raw ``bytes`` of the value internally, so non-UTF-8 binary data round-trips losslessly. With the release of icalendar 7.1.0, and previous to this bug fix, :attr:`vBinary.ical_value <icalendar.prop.binary.vBinary.ical_value>` Base64-decoded the raw stored bytes and raised :class:`ValueError` for non-Base64 input. :attr:`vBinary.ical_value <icalendar.prop.binary.vBinary.ical_value>` now returns the raw stored bytes instead of Base64-decoding them, and no longer raises :class:`ValueError` for non-Base64 input. @uwezkhan :pr:`1356`
+- Added :attr:`vBinary.bytes <icalendar.prop.binary.vBinary.bytes>`, exposing the raw binary value of a BINARY property. @uwezkhan :pr:`1356`
+- Added the :exc:`~icalendar.error.ICalParsingError` exception as a public API for programmatic handling of iCalendar parsing failures. AI assistance: ChatGPT was used to help debug terminal errors encountered during development. @GAUTAMSANSWAL :pr:`1536`
+- Created a script to automatically generate the :mod:`~icalendar.timezone.windows_to_olson` module from the Unicode Consortium's CLDR GitHub repository. Added lxml as a new development dependency. Added the target ``wo`` to the ``Makefile`` to generate the file from the root of the repository with ``make wo``. @stevepiercy :issue:`1548`
+- Added :attr:`vBinary.base64data <icalendar.prop.binary.vBinary.base64data>`, a getter/setter for the Base64 string view of a BINARY property's value, so callers no longer need to call :func:`base64.b64encode` or :func:`base64.b64decode` manually. @gagana2023 :issue:`1550`
+- Added :attr:`Alarm.ACTION <icalendar.cal.alarm.Alarm.ACTION>` and :attr:`AlarmTime.action <icalendar.alarms.AlarmTime.action>` access to the :rfc:`5545#section-3.8.6.1` ``ACTION`` property. I used OpenAI Codex with GPT-5 to assist with this change, then reviewed and tested the result. @bm1016bm-svg :issue:`1569`
+- Record the exact CLDR commit used to generate the Windows-to-Olson timezone mapping and fetch the mapping from that pinned revision. I used AI to assist me with this change. @patrickswedish :issue:`1575`
+- Used :meth:`vBinary.from_ical() <icalendar.prop.binary.vBinary.from_ical>` in :attr:`Image.data <icalendar.prop.image.Image.data>` for consistent Base64 validation, removing the manual :func:`base64.b64decode` call. @klouds27 :pr:`1638`
+- Added ``REQUEST_STATUS`` property to :class:`~icalendar.cal.event.Event`, :class:`~icalendar.cal.todo.Todo`, :class:`~icalendar.cal.journal.Journal`, and :class:`~icalendar.cal.free_busy.FreeBusy` with ``request_status`` parameter in ``new()`` constructors per :rfc:`5545#section-3.8.8.3`. I used AI to assist with this change. @SemTiOne :issue:`1666`
 - Improved :exc:`~icalendar.error.ICalParsingError` by including optional value, line, and line number information in exception messages for more consistent iCalendar parsing error reporting. AI assistance: ChatGPT was used to help debug terminal errors encountered during development. @GAUTAMSANSWAL
 - Made :exc:`~icalendar.error.JCalParsingError` inherit from :exc:`~icalendar.error.InvalidCalendar` for consistency with :exc:`~icalendar.error.ICalParsingError`. AI assistance: ChatGPT was used to help debug terminal errors encountered during development. @GAUTAMSANSWAL
 
@@ -41,19 +221,19 @@ New features
 Bug fixes
 ~~~~~~~~~
 
-- Resolve the timezone of a "globally unique" :rfc:`5545#section-3.2.19` ``TZID`` such as ``/freeassociation.sourceforge.net/Europe/Berlin``, which is emitted by some clients, including libical and Evolution. :meth:`TZP.timezone <icalendar.timezone.tzp.TZP.timezone>` now strips the leading vendor prefix and resolves the trailing Olson identifier, so the value is parsed as timezone-aware instead of being silently treated as naive. Prepared with AI assistance. @vjsai (`Issue #313 <https://github.com/PyCalendar/icalendar/issues/313>`_)
-- Fixed the :file:`equivalent_timezone_ids.py` script after the call to generate the timezone Python code was removed. @gjabell (`Issue #1392 <https://github.com/PyCalendar/icalendar/issues/1392>`_)
-- Values of unrecognized properties and ``X-`` properties without a ``VALUE`` parameter were altered by escaping when parsed, serialized, or converted to and from jCal, so they did not round-trip unchanged as :rfc:`7265` specifies. These values are now preserved verbatim. Additionally, the ``PROXIMITY`` property (:rfc:`9074`) was treated as an unknown value type instead of ``TEXT`` and is now recognized correctly. AI disclosure: I used Claude Code (Anthropic's Claude Opus) to draft and refine this change and its tests; I reviewed the output and validated the change locally. @lcampanella98 (`Issue #1445 <https://github.com/PyCalendar/icalendar/issues/1445>`_)
-- Ship :file:`funding.json` in PyPI source distributions so packaging and test runs from the sdist no longer fail with :class:`FileNotFoundError`. @Hishamkhashman1 (`Issue #1493 <https://github.com/PyCalendar/icalendar/issues/1493>`_)
-- Avoid folding content lines between escape prefixes and their escaped characters. AI disclosure: I used GPT-5 Codex to help draft and refine this change and its tests; I reviewed and validated the output locally. @kingrubic (`Issue #1501 <https://github.com/PyCalendar/icalendar/issues/1501>`_)
-- Preserve ``URI`` value parameters on a jCal round-trip. :meth:`vUri.from_jcal <icalendar.prop.uri.vUri.from_jcal>` previously passed the parameters positionally, but ``vUri.__new__`` takes ``encoding`` as its second positional parameter. As a result, the ``URI`` value parameters were consumed as ``encoding`` and dropped. For example, ``ATTACH;FMTTYPE=...`` or ``CONFERENCE;FEATURE=...`` lost their parameters. They are now passed as the ``params`` keyword. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4.8). @gaoflow (`Issue #1526 <https://github.com/PyCalendar/icalendar/issues/1526>`_)
-- Updated the Windows timezone mapping for ``Mountain Standard Time (Mexico)`` to ``America/Mazatlan``, so dates after Mexico's 2022 timezone changes use the correct UTC-7 offset instead of UTC-6. Prepared with AI assistance. @RobHannay (`Issue #1546 <https://github.com/PyCalendar/icalendar/issues/1546>`_)
-- ``IMAGE`` properties now use their explicitly declared ``VALUE`` type instead of always being parsed as unknown, while ``IMAGE`` without a ``VALUE`` parameter remains unknown. I used OpenAI Codex with GPT-5 to assist with this change. @floze-the-genius (`Issue #1561 <https://github.com/PyCalendar/icalendar/issues/1561>`_)
-- Removed ``ATTACH`` from :attr:`Alarm.singletons <icalendar.cal.alarm.Alarm.singletons>`. An "email" ``VALARM`` may carry more than one ``ATTACH`` per :rfc:`5545#section-3.6.6`, so ``ATTACH`` belongs in ``multiple`` only; it was previously listed in both ``singletons`` and ``multiple``. Added a regression test that ``singletons`` and ``multiple`` are disjoint for every registered component. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4.8). @vtino17 (`Issue #1569 <https://github.com/PyCalendar/icalendar/issues/1569>`_)
-- :attr:`Alarm.REPEAT <icalendar.cal.alarm.Alarm.REPEAT>`, :attr:`Alarm.repeat <icalendar.cal.alarm.Alarm.repeat>`, :attr:`Event.sequence <icalendar.cal.event.Event.sequence>`, and :attr:`Event.priority <icalendar.cal.event.Event.priority>` now reject non-integers (including booleans) with :exc:`TypeError` and negative values with :exc:`~icalendar.error.InvalidCalendar`. @heyncth (`Issue #1594 <https://github.com/PyCalendar/icalendar/issues/1594>`_)
-- Added the missing ``BINARY`` member to :class:`icalendar.enums.VALUE`, per :rfc:`5545#section-3.2.20`. ``VALUE.BINARY`` previously raised :exc:`AttributeError`. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4.8). @vtino17 (`Issue #1607 <https://github.com/PyCalendar/icalendar/issues/1607>`_)
-- A ``PERIOD`` value written with dates instead of datetimes, such as ``RDATE;VALUE=PERIOD:19970101/19970102``, was accepted when a calendar was parsed and then raised an :exc:`AttributeError` when it was written out again, or a :exc:`TypeError` where only one half was a date. Such a value is now read as midnight, in the timezone of the other half where it has one. I used AI to assist me with this change. @lcampanella98 (`Issue #1633 <https://github.com/PyCalendar/icalendar/issues/1633>`_)
-- When :func:`timezone.use_pytz <icalendar.timezone.use_pytz>` was in effect, a date parsed with a ``TZID``, such as ``RDATE;TZID=America/New_York;VALUE=DATE:19970101``, was given the timezone's oldest known offset, its local mean time, so the value was minutes off. It is now read with the offset that applied on that date. Calendars read with zoneinfo, the default, were not affected. I used AI to assist me with this change. @lcampanella98 (`Issue #1633 <https://github.com/PyCalendar/icalendar/issues/1633>`_)
+- Resolve the timezone of a "globally unique" :rfc:`5545#section-3.2.19` ``TZID`` such as ``/freeassociation.sourceforge.net/Europe/Berlin``, which is emitted by some clients, including libical and Evolution. :meth:`TZP.timezone <icalendar.timezone.tzp.TZP.timezone>` now strips the leading vendor prefix and resolves the trailing Olson identifier, so the value is parsed as timezone-aware instead of being silently treated as naive. Prepared with AI assistance. @vjsai :issue:`313`
+- Fixed the :file:`equivalent_timezone_ids.py` script after the call to generate the timezone Python code was removed. @gjabell :pr:`1392`
+- Values of unrecognized properties and ``X-`` properties without a ``VALUE`` parameter were altered by escaping when parsed, serialized, or converted to and from jCal, so they did not round-trip unchanged as :rfc:`7265` specifies. These values are now preserved verbatim. Additionally, the ``PROXIMITY`` property (:rfc:`9074`) was treated as an unknown value type instead of ``TEXT`` and is now recognized correctly. AI disclosure: I used Claude Code (Anthropic's Claude Opus) to draft and refine this change and its tests; I reviewed the output and validated the change locally. @lcampanella98 :issue:`1445`
+- Ship :file:`funding.json` in PyPI source distributions so packaging and test runs from the sdist no longer fail with :class:`FileNotFoundError`. @Hishamkhashman1 :issue:`1493`
+- Avoid folding content lines between escape prefixes and their escaped characters. AI disclosure: I used GPT-5 Codex to help draft and refine this change and its tests; I reviewed and validated the output locally. @kingrubic :issue:`1501`
+- Preserve ``URI`` value parameters on a jCal round-trip. :meth:`vUri.from_jcal <icalendar.prop.uri.vUri.from_jcal>` previously passed the parameters positionally, but ``vUri.__new__`` takes ``encoding`` as its second positional parameter. As a result, the ``URI`` value parameters were consumed as ``encoding`` and dropped. For example, ``ATTACH;FMTTYPE=...`` or ``CONFERENCE;FEATURE=...`` lost their parameters. They are now passed as the ``params`` keyword. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4.8). @gaoflow :pr:`1526`
+- Updated the Windows timezone mapping for ``Mountain Standard Time (Mexico)`` to ``America/Mazatlan``, so dates after Mexico's 2022 timezone changes use the correct UTC-7 offset instead of UTC-6. Prepared with AI assistance. @RobHannay :issue:`1546`
+- ``IMAGE`` properties now use their explicitly declared ``VALUE`` type instead of always being parsed as unknown, while ``IMAGE`` without a ``VALUE`` parameter remains unknown. I used OpenAI Codex with GPT-5 to assist with this change. @floze-the-genius :issue:`1561`
+- Removed ``ATTACH`` from :attr:`Alarm.singletons <icalendar.cal.alarm.Alarm.singletons>`. An "email" ``VALARM`` may carry more than one ``ATTACH`` per :rfc:`5545#section-3.6.6`, so ``ATTACH`` belongs in ``multiple`` only; it was previously listed in both ``singletons`` and ``multiple``. Added a regression test that ``singletons`` and ``multiple`` are disjoint for every registered component. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4.8). @vtino17 :issue:`1569`
+- :attr:`Alarm.REPEAT <icalendar.cal.alarm.Alarm.REPEAT>`, :attr:`Alarm.repeat <icalendar.cal.alarm.Alarm.repeat>`, :attr:`Event.sequence <icalendar.cal.event.Event.sequence>`, and :attr:`Event.priority <icalendar.cal.event.Event.priority>` now reject non-integers (including booleans) with :exc:`TypeError` and negative values with :exc:`~icalendar.error.InvalidCalendar`. @heyncth :issue:`1594`
+- Added the missing ``BINARY`` member to :class:`icalendar.enums.VALUE`, per :rfc:`5545#section-3.2.20`. ``VALUE.BINARY`` previously raised :exc:`AttributeError`. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4.8). @vtino17 :issue:`1607`
+- A ``PERIOD`` value written with dates instead of datetimes, such as ``RDATE;VALUE=PERIOD:19970101/19970102``, was accepted when a calendar was parsed and then raised an :exc:`AttributeError` when it was written out again, or a :exc:`TypeError` where only one half was a date. Such a value is now read as midnight, in the timezone of the other half where it has one. I used AI to assist me with this change. @lcampanella98 :issue:`1633`
+- When :func:`timezone.use_pytz <icalendar.timezone.use_pytz>` was in effect, a date parsed with a ``TZID``, such as ``RDATE;TZID=America/New_York;VALUE=DATE:19970101``, was given the timezone's oldest known offset, its local mean time, so the value was minutes off. It is now read with the offset that applied on that date. Calendars read with zoneinfo, the default, were not affected. I used AI to assist me with this change. @lcampanella98 :issue:`1633`
 - Escape a lone ``\r`` as ``\n`` in ``icalendar.parser.string._escape_char``, used by :meth:`vText.to_ical <icalendar.prop.text.vText.to_ical>`. A carriage return not followed by a line feed was previously left raw in the serialized content line, so a ``SUMMARY`` or ``DESCRIPTION`` built from untrusted text could carry a control character into the iCalendar stream and split the line for lenient consumers. ``\r\n`` and ``\n`` were already escaped, and the parameter escaper already mapped ``\r`` to ``^n``. @alhudz (`Pull Request #1462 <https://github.com/PyCalendar/icalendar/pull/1462>`_)
 - Reject non-ASCII digits in the ``ordwk`` part of :class:`~icalendar.prop.recur.weekday.vWeekday` (``BYDAY``, ``BYWEEKDAY``, and ``WKST``). The value validation regular expression ``\d`` matches non-ASCII digits, such as the Arabic-Indic ``١٢``. A value such as ``١٢MO`` was silently accepted as ``relative == 12``, instead of being rejected, as required by :rfc:`5545#section-3.3.10` (``ordwk = 1*2DIGIT``). This mirrors the earlier :class:`~icalendar.prop.recur.month.vMonth` fix. Drafted with AI assistance (Claude Opus 4.8); reviewed, tested, and verified by the author. @Labib-Bin-Salam
 - Reject raw CR and LF in :class:`~icalendar.prop.uri.vUri`, :class:`~icalendar.prop.cal_address.vCalAddress`, :class:`~icalendar.prop.inline.vInline`, and :class:`~icalendar.prop.xml_reference.vXmlReference`. These value types are not escaped on serialization, so a lone ``\r`` in the value was written straight into the content line, slipping past the newline-only assertion in ``Contentline`` and reparsing as a separate property. This was reachable from untrusted jCal via ``URL``, ``ATTENDEE``, and ``ORGANIZER``. @alhudz
@@ -63,28 +243,28 @@ Bug fixes
 Documentation
 ~~~~~~~~~~~~~
 
-- Added return type annotations to the ``new()`` factory methods of the :mod:`icalendar.cal` components, such as :meth:`Event.new <icalendar.cal.event.Event.new>`. @ShirayukiRin (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Added a return type hint to the :meth:`TZP.use_default <icalendar.timezone.tzp.TZP.use_default>` method. @Vishwa0223 (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Added type annotations to ``__init__`` methods across the package. @ShirayukiRin (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Added a return type annotation to :meth:`~icalendar.alarms.Alarms.add_component`. I used OpenAI GPT-5 Codex to identify the scoped method, draft the annotation and test, and review the validation results. @kudala-bharani (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Added a ``bool`` return type annotation to :meth:`~icalendar.parser.parameter.Parameters.is_utc`. I used OpenAI Codex (GPT-5) to identify the method. @Ace-0 (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Improved docstrings in :mod:`icalendar.error` to follow the project's Google-style docstring format, adding ``Parameters`` and ``Returns`` sections where appropriate. I used AI to assist me with this change. @Vrinda0211 (`Issue #1072 <https://github.com/PyCalendar/icalendar/issues/1072>`_)
-- Added a docstring to the :func:`~icalendar.cli.main` function to follow the project's Google Style guide. @Areej-cs (`Issue #1072 <https://github.com/PyCalendar/icalendar/issues/1072>`_)
-- Documented the construction and truth-value usage of :class:`~icalendar.prop.boolean.vBoolean`. I used OpenAI Codex with GPT-5 to assist with drafting and validation. @sahilmathur254 (`Issue #1118 <https://github.com/PyCalendar/icalendar/issues/1118>`_)
-- Fixed unqualified :exc:`~icalendar.error.InvalidCalendar` and :exc:`~icalendar.error.IncompleteComponent` references in :class:`~icalendar.cal.todo.Todo` docstrings so they link in the API docs. I used AI to assist me with this change. @mitre88 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Fixed the broken link to :meth:`Component.to_ical <icalendar.cal.component.Component.to_ical>` in the documentation of how to handle parsing errors. AI disclosure: used Claude Sonnet 5 with the prompt "Fix broken links to Python objects in parse-errors.rst" to assist with this change. @SemTiOne (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Replaced RFC copy-paste text in docstrings with Pythonic docstrings for calendar components. @ykd007 (`Issue #1244 <https://github.com/PyCalendar/icalendar/issues/1244>`_)
-- Corrected the :meth:`Journal.new <icalendar.cal.journal.Journal.new>` documentation so its parameter list matches the public method signature. I used AI to assist with this change. @w3lld1 (`Issue #1473 <https://github.com/PyCalendar/icalendar/issues/1473>`_)
-- Corrected the :meth:`FreeBusy.new <icalendar.cal.free_busy.FreeBusy.new>` docstring, which described the method as creating an alarm instead of a FreeBusy component. Written with assistance from Claude Opus 4.5 (Anthropic). @andycheng2018 (`Issue #1473 <https://github.com/PyCalendar/icalendar/issues/1473>`_)
-- Correct public docstrings whose prose looked like unsupported section headings. This contribution was drafted with AI assistance and reviewed by @kingrubic. (`Issue #1481 <https://github.com/PyCalendar/icalendar/issues/1481>`_)
-- Clarified optional parameters and auto-generated ``UID`` and ``DTSTAMP`` values in the :meth:`~icalendar.cal.event.Event.new` docstring. AI disclosure: Grok assisted with reviewing RFC terminology and drafting the docstring update. @checkzhao8888 (`Issue #1504 <https://github.com/PyCalendar/icalendar/issues/1504>`_)
-- Mention `icalendar-anonymizer <https://icalendar-anonymizer.com/>`_ to remove private information from iCalendar files for bug reports and `Python Calendaring Ecosystem <https://pycal.org/>`_ as a resource. @stevepiercy (`Issue #1511 <https://github.com/PyCalendar/icalendar/issues/1511>`_)
-- Consolidate and alphabetize the docstring parameters of the :class:`~icalendar.cal.alarm.Alarm` factory methods :meth:`~icalendar.cal.alarm.Alarm.new_display`, :meth:`~icalendar.cal.alarm.Alarm.new_audio`, and :meth:`~icalendar.cal.alarm.Alarm.new_email`. Prefixed required parameters with ``Required.`` @Solaris-star (`Issue #1591 <https://github.com/PyCalendar/icalendar/issues/1591>`_)
-- Revised the security policy to use GitHub Security Advisory procedure instead of emailing the Plone security team, and clarified language. @stevepiercy (`Issue #1612 <https://github.com/PyCalendar/icalendar/issues/1612>`_)
-- Revised how to document parameters in docstrings, specifically their order of appearance and usage of type hints. Revised guidance to write docstrings only for a class, and not their ``__init__`` or ``__new__`` methods. @stevepiercy (`Issue #1618 <https://github.com/PyCalendar/icalendar/issues/1618>`_)
+- Added return type annotations to the ``new()`` factory methods of the :mod:`icalendar.cal` components, such as :meth:`Event.new <icalendar.cal.event.Event.new>`. @ShirayukiRin :issue:`938`
+- Added a return type hint to the :meth:`TZP.use_default <icalendar.timezone.tzp.TZP.use_default>` method. @Vishwa0223 :issue:`938`
+- Added type annotations to ``__init__`` methods across the package. @ShirayukiRin :issue:`938`
+- Added a return type annotation to :meth:`~icalendar.alarms.Alarms.add_component`. I used OpenAI GPT-5 Codex to identify the scoped method, draft the annotation and test, and review the validation results. @kudala-bharani :issue:`938`
+- Added a ``bool`` return type annotation to :meth:`~icalendar.parser.parameter.Parameters.is_utc`. I used OpenAI Codex (GPT-5) to identify the method. @Ace-0 :issue:`938`
+- Improved docstrings in :mod:`icalendar.error` to follow the project's Google-style docstring format, adding ``Parameters`` and ``Returns`` sections where appropriate. I used AI to assist me with this change. @Vrinda0211 :issue:`1072`
+- Added a docstring to the :func:`~icalendar.cli.main` function to follow the project's Google Style guide. @Areej-cs :issue:`1072`
+- Documented the construction and truth-value usage of :class:`~icalendar.prop.boolean.vBoolean`. I used OpenAI Codex with GPT-5 to assist with drafting and validation. @sahilmathur254 :issue:`1118`
+- Fixed unqualified :exc:`~icalendar.error.InvalidCalendar` and :exc:`~icalendar.error.IncompleteComponent` references in :class:`~icalendar.cal.todo.Todo` docstrings so they link in the API docs. I used AI to assist me with this change. @mitre88 :issue:`1158`
+- Fixed the broken link to :meth:`Component.to_ical <icalendar.cal.component.Component.to_ical>` in the documentation of how to handle parsing errors. AI disclosure: used Claude Sonnet 5 with the prompt "Fix broken links to Python objects in parse-errors.rst" to assist with this change. @SemTiOne :issue:`1158`
+- Replaced RFC copy-paste text in docstrings with Pythonic docstrings for calendar components. @ykd007 :issue:`1244`
+- Corrected the :meth:`Journal.new <icalendar.cal.journal.Journal.new>` documentation so its parameter list matches the public method signature. I used AI to assist with this change. @w3lld1 :issue:`1473`
+- Corrected the :meth:`FreeBusy.new <icalendar.cal.free_busy.FreeBusy.new>` docstring, which described the method as creating an alarm instead of a FreeBusy component. Written with assistance from Claude Opus 4.5 (Anthropic). @andycheng2018 :issue:`1473`
+- Correct public docstrings whose prose looked like unsupported section headings. This contribution was drafted with AI assistance and reviewed by @kingrubic. :issue:`1481`
+- Clarified optional parameters and auto-generated ``UID`` and ``DTSTAMP`` values in the :meth:`~icalendar.cal.event.Event.new` docstring. AI disclosure: Grok assisted with reviewing RFC terminology and drafting the docstring update. @checkzhao8888 :pr:`1504`
+- Mention `icalendar-anonymizer <https://icalendar-anonymizer.com/>`_ to remove private information from iCalendar files for bug reports and `Python Calendaring Ecosystem <https://pycal.org/>`_ as a resource. @stevepiercy :issue:`1511`
+- Consolidate and alphabetize the docstring parameters of the :class:`~icalendar.cal.alarm.Alarm` factory methods :meth:`~icalendar.cal.alarm.Alarm.new_display`, :meth:`~icalendar.cal.alarm.Alarm.new_audio`, and :meth:`~icalendar.cal.alarm.Alarm.new_email`. Prefixed required parameters with ``Required.`` @Solaris-star :issue:`1591`
+- Revised the security policy to use GitHub Security Advisory procedure instead of emailing the Plone security team, and clarified language. @stevepiercy :issue:`1612`
+- Revised how to document parameters in docstrings, specifically their order of appearance and usage of type hints. Revised guidance to write docstrings only for a class, and not their ``__init__`` or ``__new__`` methods. @stevepiercy :issue:`1618`
 - Updated the ``categories`` property documentation to include the ``Available``
-  and ``Availability`` components and its RFC 7953 conformance reference. (`Issue #1624 <https://github.com/PyCalendar/icalendar/issues/1624>`_)
-- Changed ``date-time`` to ``datetime`` in the narrative parts of the ``RECURRENCE-ID`` and ``ACKNOWLEDGED`` documentation. AI-assisted. @atirna (`Issue #1655 <https://github.com/PyCalendar/icalendar/issues/1655>`_)
+  and ``Availability`` components and its RFC 7953 conformance reference. :issue:`1624`
+- Changed ``date-time`` to ``datetime`` in the narrative parts of the ``RECURRENCE-ID`` and ``ACKNOWLEDGED`` documentation. AI-assisted. @atirna :issue:`1655`
 - Adapt pull request requirements to better handle AI slop. @stevepiercy
 - Add an RFC cross-reference and a ``Returns`` section to the :meth:`Contentline.value_separator_index <icalendar.parser.content_line.Contentline.value_separator_index>` docstring. @alhudz
 - Added a bullet point for reviewing pull requests to "Examples of how to contribute." @stevepiercy
@@ -96,15 +276,15 @@ Documentation
 Internal changes
 ~~~~~~~~~~~~~~~~
 
-- Renamed the internal ``timezone_datetime_property`` helper in ``icalendar.attr`` to ``_timezone_datetime_property``. It was never part of the public API (not listed in ``__all__``) and is only used at import time to build ``rfc_7953_dtstart_property`` and ``rfc_7953_dtend_property``, so no deprecation warning was added. I used AI to assist me with this change. @AhmedYoussef98 (`Issue #1011 <https://github.com/PyCalendar/icalendar/issues/1011>`_)
-- Added automated tests for docstring structure and quality. @KartavyaDikshit (`Issue #1481 <https://github.com/PyCalendar/icalendar/issues/1481>`_)
-- Added zizmor static analysis workflow for GitHub Actions security auditing. @srurora (`Issue #1487 <https://github.com/PyCalendar/icalendar/issues/1487>`_)
-- Ensure that news fragment filenames are valid in CI. @stevepiercy (`Issue #1499 <https://github.com/PyCalendar/icalendar/issues/1499>`_)
-- Add Commit-Check GitHub Action to detect commits by automated AI agents and bots. @stevepiercy (`Issue #1514 <https://github.com/PyCalendar/icalendar/issues/1514>`_)
-- The Windows-to-Olson mapping test now verifies each mapped timezone resolves to the expected identifier. I used OpenAI Codex with GPT-5 to assist with this change. @floze-the-genius (`Issue #1562 <https://github.com/PyCalendar/icalendar/issues/1562>`_)
-- Bumped maximum pull request description character count to 1500. Added instructions as comments in the pull request template. @stevepiercy (`Issue #1602 <https://github.com/PyCalendar/icalendar/issues/1602>`_)
-- Added a ``make zizmor`` target that runs zizmor static analysis on the GitHub Actions workflows in the repository, matching the version and command used in the continuous integration workflow. Added zizmor usage documentation. AI disclosure: used Claude Sonnet 5 with the prompt "Create a make zizmor target for local static analysis of GitHub Actions workflows" to assist with this change. @SemTiOne (`Issue #1639 <https://github.com/PyCalendar/icalendar/issues/1639>`_)
-- Removed two unreachable code branches from :meth:`vOrg.from_ical <icalendar.prop.org.vOrg.from_ical>` and :meth:`vOrg.from_jcal <icalendar.prop.org.vOrg.from_jcal>`. I used Claude Code (Anthropic's Claude Sonnet 5) to identify and remove the dead branches and to update the accompanying coverage tests; I reviewed the diff and ran the test suite locally. @vjymisal0 (`Issue #1641 <https://github.com/PyCalendar/icalendar/issues/1641>`_)
+- Renamed the internal ``timezone_datetime_property`` helper in ``icalendar.attr`` to ``_timezone_datetime_property``. It was never part of the public API (not listed in ``__all__``) and is only used at import time to build ``rfc_7953_dtstart_property`` and ``rfc_7953_dtend_property``, so no deprecation warning was added. I used AI to assist me with this change. @AhmedYoussef98 :issue:`1011`
+- Added automated tests for docstring structure and quality. @KartavyaDikshit :issue:`1481`
+- Added zizmor static analysis workflow for GitHub Actions security auditing. @srurora :issue:`1487`
+- Ensure that news fragment filenames are valid in CI. @stevepiercy :pr:`1499`
+- Add Commit-Check GitHub Action to detect commits by automated AI agents and bots. @stevepiercy :pr:`1514`
+- The Windows-to-Olson mapping test now verifies each mapped timezone resolves to the expected identifier. I used OpenAI Codex with GPT-5 to assist with this change. @floze-the-genius :issue:`1562`
+- Bumped maximum pull request description character count to 1500. Added instructions as comments in the pull request template. @stevepiercy :issue:`1602`
+- Added a ``make zizmor`` target that runs zizmor static analysis on the GitHub Actions workflows in the repository, matching the version and command used in the continuous integration workflow. Added zizmor usage documentation. AI disclosure: used Claude Sonnet 5 with the prompt "Create a make zizmor target for local static analysis of GitHub Actions workflows" to assist with this change. @SemTiOne :issue:`1639`
+- Removed two unreachable code branches from :meth:`vOrg.from_ical <icalendar.prop.org.vOrg.from_ical>` and :meth:`vOrg.from_jcal <icalendar.prop.org.vOrg.from_jcal>`. I used Claude Code (Anthropic's Claude Sonnet 5) to identify and remove the dead branches and to update the accompanying coverage tests; I reviewed the diff and ran the test suite locally. @vjymisal0 :issue:`1641`
 - Added ``security`` as a valid news fragment. @stevepiercy
 - Added anti-slop GitHub Action to detect commits by automated AI agents and bots. Removed useless Commit-Check GitHub Action. See related `discussion <https://github.com/PyCalendar/icalendar/discussions/1508>`_. @stevepiercy
 - Adjusted the anti-slop GitHub Action settings of ``max-failures`` to ``1`` to surface any number of failures, and the ``min-profile-completeness`` setting from its default of ``4`` to ``1`` to require at least one human-added profile attribute. @stevepiercy
@@ -116,7 +296,7 @@ Internal changes
 Other tasks
 ~~~~~~~~~~~
 
-- `Issue #698 <https://github.com/PyCalendar/icalendar/issues/698>`_, `Issue #698 <https://github.com/PyCalendar/icalendar/issues/698>`_, `Issue #698 <https://github.com/PyCalendar/icalendar/issues/698>`_, `Issue #743 <https://github.com/PyCalendar/icalendar/issues/743>`_, `Issue #1541 <https://github.com/PyCalendar/icalendar/issues/1541>`_, `Issue #1549 <https://github.com/PyCalendar/icalendar/issues/1549>`_, `Issue #1573 <https://github.com/PyCalendar/icalendar/issues/1573>`_, `Issue #1592 <https://github.com/PyCalendar/icalendar/issues/1592>`_
+- :issue:`698`, :issue:`698`, :issue:`698`, :issue:`743`, :issue:`1541`,:issue:`1549`, :pr:`1573`, and :issue:`1592`
 
 
 7.2.2 (2026-07-20)
@@ -143,28 +323,28 @@ Security fixes
 Removals and deprecations
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-- Deprecated :func:`icalendar.parser.string.foldline` as a private function for icalendar version 8. @IoannaGiag (`Issue #1011 <https://github.com/PyCalendar/icalendar/issues/1011>`_)
-- Deprecated :func:`icalendar.parser.string.escape_char`, :func:`icalendar.parser.string.unescape_char`, :func:`icalendar.parser.string.escape_string`, and :func:`icalendar.parser.string.unescape_string` using the standard ``deprecate_for_version_8`` wrapper as per issue #1405. (`Issue #1405 <https://github.com/PyCalendar/icalendar/issues/1405>`_)
+- Deprecated :func:`icalendar.parser.string.foldline` as a private function for icalendar version 8. @IoannaGiag :issue:`1011`
+- Deprecated :func:`icalendar.parser.string.escape_char`, :func:`icalendar.parser.string.unescape_char`, :func:`icalendar.parser.string.escape_string`, and :func:`icalendar.parser.string.unescape_string` using the standard ``deprecate_for_version_8`` wrapper as per issue #1405. :issue:`1405`
 
 
 New features
 ~~~~~~~~~~~~
 
-- Created an :attr:`~icalendar.prop.recur.frequency.vFrequency.ical_value` property for the :class:`~icalendar.prop.recur.frequency.vFrequency` component, mirroring the existing pattern on :class:`~icalendar.prop.recur.weekday.vWeekday`. @mvanhorn (`Issue #876 <https://github.com/PyCalendar/icalendar/issues/876>`_)
-- Created an :attr:`~icalendar.prop.geo.vGeo.ical_value` property for the :class:`~icalendar.prop.geo.vGeo` component. @IoannaGiag (`Issue #876 <https://github.com/PyCalendar/icalendar/issues/876>`_)
-- Added type hints to component methods. @Priyanshu-pulak (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Added test coverage for :func:`icalendar.compatibility.deprecate_for_version_8`. AI disclosure: I used GPT-5 Codex to help draft and refine the test and pull request text. I reviewed the output and validated the change locally. @iccccccccccccc (`Issue #1407 <https://github.com/PyCalendar/icalendar/issues/1407>`_)
-- The :attr:`Alarm.uid <icalendar.cal.alarm.Alarm.uid>` accessor now falls back to vendor-specific UID properties (the existing ``X-ALARMUID`` and the newly added ``X-EVOLUTION-ALARM-UID``) when no canonical ``UID`` is present, so alarms exported by Evolution/GNOME Calendar expose a usable identifier. ``single_string_property`` now accepts an ordered list of fallback keys so further vendor aliases can be added later. AI disclosure: I used GPT-5 Codex (via the Codex CLI) to draft and refine this change and its tests; I reviewed and validated the output locally. @mvanhorn (`Issue #1421 <https://github.com/PyCalendar/icalendar/issues/1421>`_)
-- The ``rdates`` and ``exdates`` properties are now writable: assigning a list replaces the ``RDATE``/``EXDATE`` values, ``del`` (or assigning an empty list or ``None``) clears them, and assigning the value the getter returns round-trips. Prepared with the assistance of an AI coding agent (Anthropic's Claude). @gaoflow (`Issue #1442 <https://github.com/PyCalendar/icalendar/issues/1442>`_)
+- Created an :attr:`~icalendar.prop.recur.frequency.vFrequency.ical_value` property for the :class:`~icalendar.prop.recur.frequency.vFrequency` component, mirroring the existing pattern on :class:`~icalendar.prop.recur.weekday.vWeekday`. @mvanhorn :issue:`876`
+- Created an :attr:`~icalendar.prop.geo.vGeo.ical_value` property for the :class:`~icalendar.prop.geo.vGeo` component. @IoannaGiag :issue:`876`
+- Added type hints to component methods. @Priyanshu-pulak :issue:`938`
+- Added test coverage for :func:`icalendar.compatibility.deprecate_for_version_8`. AI disclosure: I used GPT-5 Codex to help draft and refine the test and pull request text. I reviewed the output and validated the change locally. @iccccccccccccc :issue:`1407`
+- The :attr:`Alarm.uid <icalendar.cal.alarm.Alarm.uid>` accessor now falls back to vendor-specific UID properties (the existing ``X-ALARMUID`` and the newly added ``X-EVOLUTION-ALARM-UID``) when no canonical ``UID`` is present, so alarms exported by Evolution/GNOME Calendar expose a usable identifier. ``single_string_property`` now accepts an ordered list of fallback keys so further vendor aliases can be added later. AI disclosure: I used GPT-5 Codex (via the Codex CLI) to draft and refine this change and its tests; I reviewed and validated the output locally. @mvanhorn :issue:`1421`
+- The ``rdates`` and ``exdates`` properties are now writable: assigning a list replaces the ``RDATE``/``EXDATE`` values, ``del`` (or assigning an empty list or ``None``) clears them, and assigning the value the getter returns round-trips. Prepared with the assistance of an AI coding agent (Anthropic's Claude). @gaoflow :pr:`1442`
 
 
 Bug fixes
 ~~~~~~~~~
 
-- Strictly validate :class:`~icalendar.prop.dt.datetime.vDatetime` values in :meth:`~icalendar.prop.dt.datetime.vDatetime.from_ical` and reject malformed input. This also improves handling of values with a ``TZID`` prefix, per :rfc:`5545#section-3.3.5`, Form #3. @uwezkhan (`Issue #1361 <https://github.com/PyCalendar/icalendar/issues/1361>`_)
-- Preserve an explicit ``VALUE`` parameter (for example ``RDATE;VALUE=PERIOD`` or ``TRIGGER;VALUE=DATE-TIME``) when converting from jCal. Previously :meth:`Component.from_jcal <icalendar.cal.component.Component.from_jcal>` dropped the value type, which is encoded in the jCal type field rather than as a parameter. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4). @gaoflow @lcampanella98 (`Issue #1426 <https://github.com/PyCalendar/icalendar/issues/1426>`_)
-- For a newline-free string that the operating system can't use as a file path—for example, one containing an embedded null byte or one that is too long—treat it as calendar data, instead of propagating an :exc:`OSError` from :meth:`Component.from_ical <icalendar.cal.component.Component.from_ical>`. Such input now raises a consistent :exc:`ValueError` across platforms. The string-versus-path boundary is now covered by tests. @uwezkhan (`Issue #1436 <https://github.com/PyCalendar/icalendar/issues/1436>`_)
-- Accept the ``(dt, None)`` form that ``rdates``/``exdates`` return for a single date when adding ``RDATE`` or ``EXDATE``, so ``event.add("RDATE", (dt, None))`` no longer raises :exc:`TypeError` and the value round-trips. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4). @gaoflow @texttheater (`Issue #1439 <https://github.com/PyCalendar/icalendar/issues/1439>`_)
+- Strictly validate :class:`~icalendar.prop.dt.datetime.vDatetime` values in :meth:`~icalendar.prop.dt.datetime.vDatetime.from_ical` and reject malformed input. This also improves handling of values with a ``TZID`` prefix, per :rfc:`5545#section-3.3.5`, Form #3. @uwezkhan :pr:`1361`
+- Preserve an explicit ``VALUE`` parameter (for example ``RDATE;VALUE=PERIOD`` or ``TRIGGER;VALUE=DATE-TIME``) when converting from jCal. Previously :meth:`Component.from_jcal <icalendar.cal.component.Component.from_jcal>` dropped the value type, which is encoded in the jCal type field rather than as a parameter. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4). @gaoflow @lcampanella98 :issue:`1426`
+- For a newline-free string that the operating system can't use as a file path—for example, one containing an embedded null byte or one that is too long—treat it as calendar data, instead of propagating an :exc:`OSError` from :meth:`Component.from_ical <icalendar.cal.component.Component.from_ical>`. Such input now raises a consistent :exc:`ValueError` across platforms. The string-versus-path boundary is now covered by tests. @uwezkhan :pr:`1436`
+- Accept the ``(dt, None)`` form that ``rdates``/``exdates`` return for a single date when adding ``RDATE`` or ``EXDATE``, so ``event.add("RDATE", (dt, None))`` no longer raises :exc:`TypeError` and the value round-trips. Prepared with the assistance of an AI coding agent (Anthropic's Claude Opus 4). @gaoflow @texttheater :issue:`1439`
 - Anchored the value validation regular expressions with ``\Z`` instead of ``$`` in :class:`~icalendar.prop.recur.weekday.vWeekday`, :meth:`vDuration.from_ical <icalendar.prop.dt.duration.vDuration.from_ical>`, :class:`~icalendar.prop.dt.time.vTime` and :class:`~icalendar.prop.dt.utc_offset.vUTCOffset`. ``$`` matches just before a final ``\n``, so a value with a trailing line break was accepted; for ``vWeekday`` the newline survived in the ``str`` value and was re-emitted into RECUR output. @alhudz
 - For iCalendar files that have thousands of bare line breaks, reduce the content line parse time by a quadratic order of magnitude when reading a component with :meth:`Component.from_ical <icalendar.cal.component.Component.from_ical>`. @alhudz
 - Parse a ``CATEGORIES`` value that contains an unescaped colon correctly. ``TEXT`` values do not escape ``:``, so a category such as ``CATEGORIES:CONFIDENTIAL,http://example.com/tag`` was truncated to a single ``//example.com/tag`` because the value boundary was found with the last colon on the line instead of the first one outside the parameters. @alhudz
@@ -179,23 +359,23 @@ Bug fixes
 Documentation
 ~~~~~~~~~~~~~
 
-- Switch :file:`docs/how-to/usage.rst` from the deprecated ``.. code:: pycon`` directive to ``.. code-block:: pycon`` for consistency with the rest of the documentation. @mvanhorn (`Issue #626 <https://github.com/PyCalendar/icalendar/issues/626>`_)
-- Added type hint for ``encoding`` parameter in :func:`~icalendar.parser_tools.data_encode`. @cybs-joe (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
-- Converted docstring of :meth:`~icalendar.cal.component.Component.add` to Google style. @mvanhorn (`Issue #1072 <https://github.com/PyCalendar/icalendar/issues/1072>`_)
-- Fixed broken links and removed `:py` prefix in :class:`icalendar.cal.calendar.Calendar` documentation. @lcampanella98 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Fixed broken link and removed `:py` prefix in the :func:`~icalendar.parser.property.unescape_backslash` docstring. @vincere-mori (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Fixed broken documentation links in :mod:`icalendar.alarms` and :mod:`icalendar.cal.alarm`. @lcampanella98 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Fix unqualified cross-references in :attr:`Event.start <icalendar.cal.event.Event.start>` and :attr:`Event.start <icalendar.cal.event.Event.end>` docstrings. @Esneider1107 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Fixed broken links in :mod:`icalendar.cal.free_busy` documentation by using fully qualified :class:`icalendar.cal.component.Component` attribute targets. @tsai135 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Qualify ambiguous cross-references and remove remaining ``:py`` prefixed roles. @wahajahmed010 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Fixed broken documentation links in :mod:`icalendar.cal.availability`. @lcampanella98 (`Issue #1158 <https://github.com/PyCalendar/icalendar/issues/1158>`_)
-- Replaced the RFC quotation in the docstring for :class:`vBoolean <icalendar.prop.boolean.vBoolean>` with a Pythonic description, including parsing behavior, a conformance reference, and a working example. @tsai135 (`Issue #1244 <https://github.com/PyCalendar/icalendar/issues/1244>`_)
-- Improved the documentation for ``attr.url_property`` by converting raw RFC text into a comprehensive Python docstring with usage examples and explicit RFC cross-references. Assisting tool: Gemini 1.5. @samrodri911 (`Issue #1244 <https://github.com/PyCalendar/icalendar/issues/1244>`_)
-- Improved the :attr:`~icalendar.cal.component.Component.LAST_MODIFIED` docstring to a clearer Pythonic docstring. Assisting tool: Claude Haiku 4.5 @valemm13 (`Issue #1244 <https://github.com/PyCalendar/icalendar/issues/1244>`_)
-- Tidied the auto-generated property docstrings by removing the redundant accepted values sentence and formatting return and error details as Sphinx sections. @mvanhorn (`Issue #1259 <https://github.com/PyCalendar/icalendar/issues/1259>`_)
-- Fix Read the Docs administrative instructions in maintenance documentation by removing the obsolete step to check the default branch and adding a step to manually trigger the "latest" version. @stevepiercy (`Issue #1397 <https://github.com/PyCalendar/icalendar/issues/1397>`_)
-- Clarified that :meth:`Calendar.new <icalendar.cal.calendar.Calendar.new>` automatically sets not only required, but recommended properties too. @scop (`Issue #1459 <https://github.com/PyCalendar/icalendar/issues/1459>`_)
-- Add how to report security issues. @stevepiercy (`Issue #1463 <https://github.com/PyCalendar/icalendar/issues/1463>`_)
+- Switch :file:`docs/how-to/usage.rst` from the deprecated ``.. code:: pycon`` directive to ``.. code-block:: pycon`` for consistency with the rest of the documentation. @mvanhorn :issue:`626`
+- Added type hint for ``encoding`` parameter in :func:`~icalendar.parser_tools.data_encode`. @cybs-joe :issue:`938`
+- Converted docstring of :meth:`~icalendar.cal.component.Component.add` to Google style. @mvanhorn :issue:`1072`
+- Fixed broken links and removed `:py` prefix in :class:`icalendar.cal.calendar.Calendar` documentation. @lcampanella98 :issue:`1158`
+- Fixed broken link and removed `:py` prefix in the :func:`~icalendar.parser.property.unescape_backslash` docstring. @vincere-mori :issue:`1158`
+- Fixed broken documentation links in :mod:`icalendar.alarms` and :mod:`icalendar.cal.alarm`. @lcampanella98 :issue:`1158`
+- Fix unqualified cross-references in :attr:`Event.start <icalendar.cal.event.Event.start>` and :attr:`Event.start <icalendar.cal.event.Event.end>` docstrings. @Esneider1107 :issue:`1158`
+- Fixed broken links in :mod:`icalendar.cal.free_busy` documentation by using fully qualified :class:`icalendar.cal.component.Component` attribute targets. @tsai135 :issue:`1158`
+- Qualify ambiguous cross-references and remove remaining ``:py`` prefixed roles. @wahajahmed010 :issue:`1158`
+- Fixed broken documentation links in :mod:`icalendar.cal.availability`. @lcampanella98 :issue:`1158`
+- Replaced the RFC quotation in the docstring for :class:`vBoolean <icalendar.prop.boolean.vBoolean>` with a Pythonic description, including parsing behavior, a conformance reference, and a working example. @tsai135 :issue:`1244`
+- Improved the documentation for ``attr.url_property`` by converting raw RFC text into a comprehensive Python docstring with usage examples and explicit RFC cross-references. Assisting tool: Gemini 1.5. @samrodri911 :issue:`1244`
+- Improved the :attr:`~icalendar.cal.component.Component.LAST_MODIFIED` docstring to a clearer Pythonic docstring. Assisting tool: Claude Haiku 4.5 @valemm13 :issue:`1244`
+- Tidied the auto-generated property docstrings by removing the redundant accepted values sentence and formatting return and error details as Sphinx sections. @mvanhorn :issue:`1259`
+- Fix Read the Docs administrative instructions in maintenance documentation by removing the obsolete step to check the default branch and adding a step to manually trigger the "latest" version. @stevepiercy :pr:`1397`
+- Clarified that :meth:`Calendar.new <icalendar.cal.calendar.Calendar.new>` automatically sets not only required, but recommended properties too. @scop :pr:`1459`
+- Add how to report security issues. @stevepiercy :pr:`1463`
 - Added NixOS installation instructions to the documentation. @MichaelFehdrau0205
 - Added instructions to :ref:`change-log` in Contribute documentation for how to avoid a filename conflict when adding a change log entry. @stevepiercy
 - Collect only documentation files for doctest. @stevepiercy
@@ -205,12 +385,12 @@ Documentation
 Internal changes
 ~~~~~~~~~~~~~~~~
 
-- Added tests for :attr:`FreeBusy.duration <icalendar.cal.free_busy.FreeBusy.duration>` coverage. @kyriakikrimitza (`Issue #698 <https://github.com/PyCalendar/icalendar/issues/698>`_)
-- Refactored :file:`test_error_tolerant_parsing.py` to use ``.ics`` fixture files. @lcampanella98 (`Issue #1081 <https://github.com/PyCalendar/icalendar/issues/1081>`_)
-- Added :file:`.pre-commit-config.yaml` configuration and documentation to automatically record AI prompts in commit messages with :program:`ai-prompt-auto-commit`. @AniruthKarthik (`Issue #1320 <https://github.com/PyCalendar/icalendar/issues/1320>`_)
-- Support keeping a linked issue open in the pull request template when the pull request fixes only a part of the original issue. @stevepiercy (`Issue #1394 <https://github.com/PyCalendar/icalendar/issues/1394>`_)
-- Trigger the creation of a comment with links to Read the Docs of the changed files to review in a pull request preview build. @stevepiercy (`Issue #1396 <https://github.com/PyCalendar/icalendar/issues/1396>`_)
-- Add gh-profiler workflow to help triage AI-generated contributions. @SashankBhamidi (`Issue #1484 <https://github.com/PyCalendar/icalendar/issues/1484>`_)
+- Added tests for :attr:`FreeBusy.duration <icalendar.cal.free_busy.FreeBusy.duration>` coverage. @kyriakikrimitza :issue:`698`
+- Refactored :file:`test_error_tolerant_parsing.py` to use ``.ics`` fixture files. @lcampanella98 :issue:`1081`
+- Added :file:`.pre-commit-config.yaml` configuration and documentation to automatically record AI prompts in commit messages with :program:`ai-prompt-auto-commit`. @AniruthKarthik :issue:`1320`
+- Support keeping a linked issue open in the pull request template when the pull request fixes only a part of the original issue. @stevepiercy :pr:`1394`
+- Trigger the creation of a comment with links to Read the Docs of the changed files to review in a pull request preview build. @stevepiercy :pr:`1396`
+- Add gh-profiler workflow to help triage AI-generated contributions. @SashankBhamidi :issue:`1484`
 - Added validation test for :attr:`FreeBusy.duration <icalendar.cal.free_busy.FreeBusy.duration>`. @kyriakikrimitza
 - Remove redundant and deprecated pull request preview feature on Read the Docs. We now use the RTD GitHub app, making this file redundant to pull request preview builds. Additionally the call to the old GitHub Action was deprecated on 2025-07-01, per its `README.md <https://github.com/readthedocs/actions/blob/main/README.md>`_. @stevepiercy
 
@@ -218,7 +398,7 @@ Internal changes
 Other tasks
 ~~~~~~~~~~~
 
-- Added type hints to all methods in the module :mod:`~icalendar.error`. @Priyanshu-pulak (`Issue #938 <https://github.com/PyCalendar/icalendar/issues/938>`_)
+- Added type hints to all methods in the module :mod:`~icalendar.error`. @Priyanshu-pulak :issue:`938`
 
 
 7.1.3 (2026-06-15)
@@ -236,13 +416,13 @@ Bug fixes
 Bug fixes
 ~~~~~~~~~
 
-- Replaced the recursive ``Component.__repr__`` implementation with an iterative stack-based walk so that deeply nested calendars no longer raise :exc:`RecursionError` when formatted via ``repr()``, ``str()``, or f-strings. The output format is unchanged for normally-shaped calendars. @gistrec (`Issue #1370 <https://github.com/PyCalendar/icalendar/issues/1370>`_)
+- Replaced the recursive ``Component.__repr__`` implementation with an iterative stack-based walk so that deeply nested calendars no longer raise :exc:`RecursionError` when formatted via ``repr()``, ``str()``, or f-strings. The output format is unchanged for normally-shaped calendars. @gistrec :issue:`1370`
 
 
 Documentation
 ~~~~~~~~~~~~~
 
-- Update maintenance documentation. Fix the version switcher on "stable" on Read the Docs. @stevepiercy (`Issue #1352 <https://github.com/PyCalendar/icalendar/issues/1352>`_)
+- Update maintenance documentation. Fix the version switcher on "stable" on Read the Docs. @stevepiercy :issue:`1352`
 
 
 7.1.1 (2026-05-18)
@@ -251,35 +431,35 @@ Documentation
 New features
 ~~~~~~~~~~~~
 
-- Created an :attr:`~icalendar.prop.dt.period.vPeriod.ical_value` property for the :class:`~icalendar.prop.dt.period.vPeriod` component. @ZairKSM (`Issue #876 <https://github.com/PyCalendar/icalendar/issues/876>`_)
-- Created a :meth:`~icalendar.prop.recur.weekday.vWeekday.ical_value` property for the :class:`~icalendar.prop.recur.weekday.vWeekday` component, mirroring the existing pattern on :class:`~icalendar.prop.boolean.vBoolean`. @mvanhorn (`Issue #1360 <https://github.com/PyCalendar/icalendar/issues/1360>`_)
+- Created an :attr:`~icalendar.prop.dt.period.vPeriod.ical_value` property for the :class:`~icalendar.prop.dt.period.vPeriod` component. @ZairKSM :issue:`876`
+- Created a :meth:`~icalendar.prop.recur.weekday.vWeekday.ical_value` property for the :class:`~icalendar.prop.recur.weekday.vWeekday` component, mirroring the existing pattern on :class:`~icalendar.prop.boolean.vBoolean`. @mvanhorn :pr:`1360`
 
 
 Bug fixes
 ~~~~~~~~~
 
-- Strictly validate BINARY property values in :attr:`vBinary.from_ical() <icalendar.prop.binary.vBinary.from_ical>` and reject malformed Base64 input instead of silently accepting invalid characters. @uwezkhan (`Issue #1349 <https://github.com/PyCalendar/icalendar/issues/1349>`_)
+- Strictly validate BINARY property values in :attr:`vBinary.from_ical() <icalendar.prop.binary.vBinary.from_ical>` and reject malformed Base64 input instead of silently accepting invalid characters. @uwezkhan :pr:`1349`
 
 
 Documentation
 ~~~~~~~~~~~~~
 
-- Replace the RFC quotations in the docstrings for :attr:`Alarm.REPEAT <icalendar.cal.alarm.Alarm.REPEAT>` and :attr:`Alarm.DURATION <icalendar.cal.alarm.Alarm.DURATION>` with Pythonic descriptions, including parameter notes, conformance references, and worked examples. @tmchow (`Issue #1244 <https://github.com/PyCalendar/icalendar/issues/1244>`_)
-- Edited contributor documentation for how to add a change log entry, and maintenance documentation for how to process news fragments. @stevepiercy (`Issue #1256 <https://github.com/PyCalendar/icalendar/issues/1256>`_)
-- Updated release process documentation. @niccokunzmann @stevepiercy @SashankBhamidi (`Issue #1293 <https://github.com/PyCalendar/icalendar/issues/1293>`_)
+- Replace the RFC quotations in the docstrings for :attr:`Alarm.REPEAT <icalendar.cal.alarm.Alarm.REPEAT>` and :attr:`Alarm.DURATION <icalendar.cal.alarm.Alarm.DURATION>` with Pythonic descriptions, including parameter notes, conformance references, and worked examples. @tmchow :issue:`1244`
+- Edited contributor documentation for how to add a change log entry, and maintenance documentation for how to process news fragments. @stevepiercy :issue:`1256`
+- Updated release process documentation. @niccokunzmann @stevepiercy @SashankBhamidi :issue:`1293`
 
 
 Dependency changes
 ~~~~~~~~~~~~~~~~~~
 
-- Added `towncrier <https://pypi.org/project/towncrier/>`_ to development dependencies. @stevepiercy (`Issue #1256 <https://github.com/PyCalendar/icalendar/issues/1256>`_)
+- Added `towncrier <https://pypi.org/project/towncrier/>`_ to development dependencies. @stevepiercy :issue:`1256`
 
 
 Internal changes
 ~~~~~~~~~~~~~~~~
 
-- Switched from manual change log management to `towncrier <https://pypi.org/project/towncrier/>`_ to automate the process. @stevepiercy (`Issue #1256 <https://github.com/PyCalendar/icalendar/issues/1256>`_)
-- Bump PyPy from 3.10 to 3.11 for testing. @stevepiercy (`Issue #1383 <https://github.com/PyCalendar/icalendar/issues/1383>`_)
+- Switched from manual change log management to `towncrier <https://pypi.org/project/towncrier/>`_ to automate the process. @stevepiercy :issue:`1256`
+- Bump PyPy from 3.10 to 3.11 for testing. @stevepiercy :pr:`1383`
 
 
 7.1.0 (2026-04-30)
@@ -981,8 +1161,7 @@ Minor changes
 - Add message to GitHub release, pointing to the changelog
 - Make coverage report submission optional for pull requests
 - Parallelize coverage
-- Rename ``master`` branch to ``main``, see `Issue
-  <https://github.com/PyCalendar/icalendar/issues/627>`_
+- Rename ``master`` branch to ``main``. :issue:`627`
 - Update ``docs/usage.rst`` to use zoneinfo instead of pytz.
 - Added missing public classes and functions to API documentation.
 - Improved namespace management in the ``icalendar`` directory.
@@ -1053,8 +1232,7 @@ Bug fixes
 ~~~~~~~~~
 
 - Change documentation to represent compatibility with Python 3.8 - 3.12, and PyPy3.
-- Rename RFC 2445 to RFC 5545, see `Issue 278
-  <https://github.com/PyCalendar/icalendar/issues/278>`_
+- Rename RFC 2445 to RFC 5545. :issue:`278`
 
 5.0.13 (2024-06-20)
 -------------------
@@ -1065,7 +1243,7 @@ Minor changes
 - Guide to delete the build folder before running tests
 - Add funding information
 - Make documentation build with Python 3.12
-- Update windows to olson conversion for Greenland Standard Time
+- Update Windows to Olson conversion for Greenland Standard Time
 - Extend examples in Usage with alarm and recurrence
 - Document how to serve the built documentation to view with the browser
 - Improve test coverage

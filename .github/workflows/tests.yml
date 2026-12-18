@@ -1,12 +1,14 @@
 name: tests
+permissions:
+  contents: read
 
 on:
   push:
     branches:
-    - main
-    - 8.x
+      - main
+      - 8.x
     tags:
-    - v*
+      - v*
   pull_request:
   schedule:
     - cron: '14 7 * * 0'  # run once a week on Sunday
@@ -50,7 +52,7 @@ jobs:
         fetch-tags: true
     - name: Install uv and Python ${{ matrix.python_version }}
       if: ${{ !matrix.skip }}
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         # zizmor: ignore[cache-poisoning] - run-tests does not produce release artifacts
         enable-cache: true
@@ -105,7 +107,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Install uv and Python
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: false
         version: "0.11.6"
@@ -128,8 +130,8 @@ jobs:
       with:
         name: built-packages
         path: dist
-    - name: Install uv and Python 3.14
-      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+    - name: Install uv and Python 3.15
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: false
         # UV_VERSION can be set in the repository settings:
@@ -137,7 +139,7 @@ jobs:
         # https://github.com/PyCalendar/icalendar/settings/variables/actions
         # -> Variables -> UV_VERSION
         version: "${{ vars.UV_VERSION }}"
-        python-version: "3.14"
+        python-version: "3.15"
     - name: Unpack source distribution
       run: |
         mkdir source-distribution
@@ -167,7 +169,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: "3.14"
+        python-version: "3.15"
     - name: Update pip
       run: scripts/update-pip.sh
     - name: Install dependencies
@@ -191,6 +193,8 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-release
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Create GitHub release from tag

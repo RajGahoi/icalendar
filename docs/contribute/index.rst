@@ -2,6 +2,11 @@
 Contribute
 ==========
 
+..  important::
+
+    Until further notice, maintainers alone are unable to respond to the high volume of new pull requests.
+    To help improve this situation, it's strongly recommended that you follow :ref:`peer-reviews` instead of opening a new pull request.
+
 This guide describes how to contribute to icalendar.
 
 A key purpose around icalendar is to foster a warm and welcoming space for people to learn, grow, and contribute.
@@ -30,8 +35,7 @@ Triage and review
 
 -   Comment on and resolve issues.
 -   Triage open issues and `pull requests <https://github.com/PyCalendar/icalendar/pulls>`_.
--   Review, comment on, and make suggestions to change a pull request.
-    See the GitHub documentation `Reviewing proposed changes in a pull request <https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request>`_.
+-   :ref:`Give a peer review <peer-reviews>`.
 -   Reproduce an issue and add a comment with your findings.
 
 Documentation
@@ -45,7 +49,7 @@ Documentation
 Community
 `````````
 
--   Join the `Python Calendaring Ecosystem (PyCal) space <https://matrix.to/#/%23pycal:chat.pycal.org>`_ via `Matrix <https://matrix.org/>`_ to access all community channels.
+-   Join the `Python Calendaring Ecosystem (PyCal) space <https://matrix.to/#/#pycal:chat.pycal.org>`_ via `Matrix <https://matrix.org/>`_ to access all community channels.
 -   Create or comment on a topic in `Discussions <https://github.com/PyCalendar/icalendar/discussions>`_.
 -   Write a blog post about icalendar.
 -   Star or watch us on `GitHub <https://github.com/PyCalendar/icalendar>`_.
@@ -105,69 +109,80 @@ Accordingly, you may request of the maintainers in your pull request that you wo
 Artificial intelligence policy
 ------------------------------
 
-We want to protect the joy, goodwill, and volunteer time of the maintainers and contributors of icalendar.
-Pull request reviewers want to train people, not AI.
-As such, we take a strong stance against artificial intelligence (AI) abuse.
-
-Contributors to icalendar must follow icalendar's AI policy as described in this section.
+Contributors to icalendar must follow its `AI policy <https://pycal.org/ai-policy/>`__.
 
 
-.. _responsible-ai-use:
+..  _peer-reviews:
 
-Responsible AI use
-``````````````````
+Peer reviews
+------------
 
-You may responsibly use AI as a tool to draft a pull request.
-That means you must comply with :ref:`pull-request-requirements` and follow the Python Calendaring Ecosystem's `Code of Conduct <https://pycal.org/code-of-conduct/>`_.
+..  important::
 
-If you use AI in your work:
+    Until further notice, maintainers alone are unable to respond to the high volume of new pull requests.
+    Read this section for information about how you can help improve the situation.
 
--   Before you begin work, you must open an issue per :ref:`issue-requirements`.
--   In your git commit messages, you must specify both (1) which AI model and version you used, and (2) how you used it, by either including the prompts and interactions you used or summarizing them.
-    See the example commit message below.
+A peer review is when you look at an open pull request of another contributor, and make comments and suggestions to improve its quality.
+You'll help your colleagues, learn from one another, and gain valuable communication and collaboration skills that every programming job requires.
+It will also help maintainers handle high priority items in a timely manner, such as addressing security reports, making releases, and conducting final code and documentation reviews.
 
-    ..  code-block:: text
+You can give a peer review to a colleague or request one from a colleague.
 
-        Author: Parker Programmer with CodeLLM-3.4 pp@example.org
-        Date: Sun Jan 18 10:52:08 2026
-        Generate compliance tests
-        Prompt: Generate tests for compliance with RFC123 messages.
-        Output: (this commit)
+To request a peer review, you can either:
 
-    You can automate this by using the :program:`ai-prompt-auto-commit` prek hook.
-    See :ref:`AI prompt automation <prek-ai-prompts>` for setup instructions.
--   You must disclose that you used AI in your change log entry.
-    This may be a brief disclosure, not as detailed as the git commit messages.
-
-    ..  code-block:: text
-
-        I used [AI-AGENT v#.#] to do [THINGS I DID] for [PURPOSE].
--   You must take responsibility for the output, including reviewing and validating the output for accuracy and ensuring it resolves an issue.
--   You must check the AI's terms of use, and ensure that outputs are not reconstructed from copyrighted sources.
--   You are expected to understand and be able to explain design and code decisions.
--   You shall be held accountable for your AI-generated content.
+-   Mention your colleague in a comment by typing the ``@`` symbol followed by their username ``@github-username``.
+-   From the pull request's :guilabel:`Reviewers` panel click on the gear icon, and start typing a username and select them from the list.
+    Users who aren't a member of the PyCalendar organization won't appear.
 
 
-AI abuse
-````````
+Good peer review
+````````````````
 
-You may not abuse AI to generate a pull request that is disruptive to the icalendar community or does not adhere to :ref:`responsible-ai-use` described in the previous subsection.
-Examples of such abuse and irresponsible use include the following actions.
+A good peer review includes the following steps.
 
--   You claim no responsibility for the output of AI generated content.
--   Your pull request demonstrates no understanding or thought whatsoever to solve an issue.
--   Your pull request plagiarizes copyrighted or other material to which you have no legal claim.
--   You ignore or don't respond to feedback.
--   The GitHub account is itself an AI agent.
+..  steps::
+
+    ..  step::
+
+        Find an open pull request that interests you, and open it.
+
+    ..  step::
+
+        Click its :guilabel:`Files changed` tab.
+
+    ..  step::
+
+        Add questions, comments, or suggestions.
+        You can also provide code to replace their change.
+        See the GitHub documentation `Starting a review <https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request#starting-a-review>`_.
+
+    ..  step::
+
+        Ensure that the change log entry complies with :ref:`change-log`.
+
+    ..  step::
+
+        Ensure that the documentation renders correctly—including the change log, docstrings, and narrative documentation—according to :ref:`pull-request-previews`.
 
 
-Report suspected violations
-```````````````````````````
+If you use AI, follow icalendar's `AI policy <https://pycal.org/ai-policy/>`__.
+Thoughtful suggestions are especially helpful.
 
-To report a suspected violation of this AI policy, see the `Reporting an issue <https://pycal.org/code-of-conduct/#reporting-an-issue>`_ section in the Python Calendaring Ecosystem's Code of Conduct.
-The maintainers will investigate and collect information from various sources, including but not limited to the use of automated GitHub workflows to identify suspected AI use.
-The maintainers may close pull requests without providing feedback that they deem to be spam, AI slop, abuse, or that do not comply with :ref:`pull request requirements <pull-request-requirements>`.
-The maintainers may also take further action, including suspend, ban, or report GitHub users, as described in Python Calendaring Ecosystem's `Code of Conduct <https://pycal.org/code-of-conduct/>`_.
+..  note::
+
+    Some IDEs have pull request interfaces that replicate the features of GitHub's web interface.
+
+
+Poor peer review
+````````````````
+
+A poor peer review is unwanted and unnecessary.
+Examples of poor peer reviews include the following.
+
+-   Creating a single comment in the pull request's :guilabel:`Conversation` tab.
+-   Copy paste AI-generated content without you reviewing and editing it.
+    See `What you may not use GenAI for <https://pycal.org/ai-policy/#not-allowed>`__.
+-   Restating the obvious.
 
 
 .. _issue-requirements:
@@ -182,7 +197,7 @@ Follow the templates guidance as much as practical.
 
 It might be helpful to include an iCalendar file to help reproduce your issue and to use in a test to ensure a bug fix actually resolves your issue.
 To remove private information from an iCalendar file, use :program:`icalendar-anonymizer`, either through its `website <https://icalendar-anonymizer.com/>`_ or install it locally.
-See icalendar-anonymizer's `Installation <https://docs.icalendar-anonymizer.com/latest/installation.html>`_ and documentation for details.
+See icalendar-anonymizer's `Installation <https://docs.icalendar-anonymizer.com/latest/how-to/install.html>`_ and documentation for details.
 
 Anyone may comment on an issue.
 Discussion of the issue helps collaborators understand its importance and how to resolve it.
@@ -200,6 +215,7 @@ When submitting your pull request, complete the description template on GitHub, 
 #.  Add a test which proves your fix and passes.
 #.  Run all tests to ensure your changes don't break any existing functionality.
 #.  :doc:`Add or edit documentation <documentation/index>`, both as docstrings to be rendered in the :doc:`API reference documentation <../reference/api/icalendar>` and narrative documentation, as necessary.
+#.  Request a :ref:`peer review <peer-reviews>`.
 
 The maintainers may close pull requests without providing feedback that they deem to be spam, AI slop, abuse, or that do not comply with pull request requirements.
 The maintainers may also take further action, including suspend, ban, or report GitHub users, as described in Python Calendaring Ecosystem's `Code of Conduct <https://pycal.org/code-of-conduct/>`_.
@@ -210,7 +226,7 @@ The maintainers may also take further action, including suspend, ban, or report 
 Change log requirements
 -----------------------
 
-This section describes how to write a change log entry that satisfies the requirements of its :ref:`file name <change-log-file-name>` according to :ref:`types <change-log-types>` and which :ref:`summarizes changes <write-a-good-change-log-entry-label>` in your contribution, including compliance with icalendar's :ref:`responsible-ai-use` policy.
+This section describes how to write a change log entry that satisfies the requirements of its :ref:`file name <change-log-file-name>` according to :ref:`types <change-log-types>` and which :ref:`summarizes changes <write-a-good-change-log-entry-label>` in your contribution, including compliance with icalendar's `AI policy <https://pycal.org/ai-policy/>`__.
 
 .. _change-log-file-name:
 
@@ -299,7 +315,7 @@ The content of this file must be on a single line and include the following.
 
 -   A *brief* message that summarizes the changes in your contribution.
 -   Use :ref:`reStructuredText markup cross-references <markup-examples>` to link to relevant RFCs, API usage and Python objects, and other documentation references.
--   A *brief* disclosure of AI use, per icalendar's :ref:`responsible-ai-use` policy, if applicable.
+-   A *brief* disclosure of AI use, per icalendar's `AI Policy, Disclosure <https://pycal.org/ai-policy/#disclosure>`__, if applicable.
 -   An attribution to yourself, in the format of ``:user:`github_username```, at the end of the entry.
     This will render as a link to your GitHub Sponsors page, or if it doesn't exist, it will redirect to your GitHub profile page.
 

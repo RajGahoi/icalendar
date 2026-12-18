@@ -1,0 +1,1 @@
+Documented and created new command for :command:`make changes` to replace ``0.0.0`` with the current version in files that generate documentation. :user:`stevepiercy`

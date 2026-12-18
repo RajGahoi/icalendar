@@ -49,7 +49,7 @@ To indicate that you completed an item, place an `x` inside the checkbox, such a
 -->
 
 - [ ] I added a change log entry, following the instructions in all subsections under [Change log requirements](https://icalendar.readthedocs.io/en/latest/contribute/#change-log-requirements).
-- [ ] I followed icalendar's [Artificial intelligence policy](https://icalendar.readthedocs.io/en/latest/contribute/index.html#artificial-intelligence-policy) and disclosed my [Responsible AI use](https://icalendar.readthedocs.io/en/latest/contribute/index.html#responsible-ai-use) in my commit messages, if applicable.
+- [ ] I followed icalendar's [Artificial intelligence policy](https://pycal.org/ai-policy/) and disclosed my [responsible AI use](https://pycal.org/ai-policy/#disclosure) in my commit messages, if applicable.
 - [ ] I added or updated tests, if applicable.
 - [ ] I ran and ensured all tests pass locally by following [Run tests](https://icalendar.readthedocs.io/en/latest/contribute/development.html#run-tests).
 - [ ] I added or edited documentation as necessary, both as docstrings to be rendered in the API documentation and narrative documentation, following the [Style guide](https://icalendar.readthedocs.io/en/latest/contribute/documentation/style-guide.html).

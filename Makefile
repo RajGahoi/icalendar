@@ -1,11 +1,25 @@
-# Makefile for Sphinx documentation
+### Defensive settings for make:
+# https://tech.davis-hansson.com/p/make/
+# https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html
+# https://www.man7.org/linux/man-pages/man1/bash.1.html
+SHELL:=bash
+.ONESHELL:
+.SHELLFLAGS:=-eu -o pipefail -O inherit_errexit -c
+.DELETE_ON_ERROR:
 .DEFAULT_GOAL   = help
-SHELL           = bash
+MAKEFLAGS		+= --warn-undefined-variables
+MAKEFLAGS		+= --no-builtin-rules
+
+# Set maximum supported Python version.
+PYTHON_VERSION_MAX = "3.15"
 
 # You can set these variables from the command line.
+PYTHON_VERSION  ?= $(PYTHON_VERSION_MAX)
 SPHINXOPTS      ?=
-PAPER           ?=
+VALEOPTS        ?=
+# icalendar version
 VERSION			?=
+ZIZMOROPTS      ?=
 
 # Internal variables.
 RUFFPATH        = "$(realpath .venv/bin/ruff)"
@@ -14,13 +28,8 @@ SPHINXBUILD     = "$(realpath .venv/bin/sphinx-build)"
 TOWNCRIERPATH   = "$(realpath .venv/bin/towncrier)"
 DOCS_DIR        = ./docs/
 BUILDDIR        = ../_build
-PAPEROPT_a4     = -D latex_paper_size=a4
-PAPEROPT_letter = -D latex_paper_size=letter
-ALLSPHINXOPTS   = -W -d $(BUILDDIR)/doctrees $(PAPEROPT_$(PAPER)) $(SPHINXOPTS) .
+ALLSPHINXOPTS   = -W -d $(BUILDDIR)/doctrees $(SPHINXOPTS) .
 VALEFILES       := $(shell find $(DOCS_DIR) -type f -name "*.rst" -print)  # Also add `src` for docstrings.
-VALEOPTS        ?=
-ZIZMOROPTS      ?=
-PYTHONVERSION   = >=3.10,<3.15
 
 # Add the following 'help' target to your Makefile
 # And add help text after each target name starting with '\#\#'
@@ -31,8 +40,8 @@ help:  # This help message
 
 # environment management
 .venv:  ## Install required Python, create Python virtual environment, and install package requirements
-	@uv python install "$(PYTHONVERSION)"
-	@uv venv --python "$(PYTHONVERSION)"
+	@uv python install "$(PYTHON_VERSION)"
+	@uv venv --python "$(PYTHON_VERSION)"
 	@uv sync --group dev
 	@uv run prek install
 
@@ -48,14 +57,14 @@ clean:  ## Clean docs build directory
 	cd $(DOCS_DIR) && rm -rf $(BUILDDIR)/
 
 .PHONY: clean-python
-clean-python: clean
+clean-python: clean  ## Clean Python virtual environment
 	rm -rf .venv/ uv.lock
 # /environment management
 
 
 # documentation builders
 .PHONY: html
-html: .venv  ## Build html
+html: .venv  ## Build HTML pages
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b html $(ALLSPHINXOPTS) $(BUILDDIR)/html
 	@echo
 	@echo "Build finished. The HTML pages are in $(BUILDDIR)/html."
@@ -72,25 +81,25 @@ livehtml: .venv  ## Rebuild Sphinx documentation on changes, with live-reload in
 		-b html . "$(BUILDDIR)/html" $(SPHINXOPTS) $(O)
 
 .PHONY: dirhtml
-dirhtml: .venv
+dirhtml: .venv  ## Build HTML pages where the directory name becomes the root of the file name with an index.html inside
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b dirhtml $(ALLSPHINXOPTS) $(BUILDDIR)/dirhtml
 	@echo
 	@echo "Build finished. The HTML pages are in $(BUILDDIR)/dirhtml."
 
 .PHONY: singlehtml
-singlehtml: .venv
+singlehtml: .venv  ## Build a single HTML page
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b singlehtml $(ALLSPHINXOPTS) $(BUILDDIR)/singlehtml
 	@echo
 	@echo "Build finished. The HTML page is in $(BUILDDIR)/singlehtml."
 
 .PHONY: text
-text: .venv
+text: .venv  ## Build text files
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b text $(ALLSPHINXOPTS) $(BUILDDIR)/text
 	@echo
 	@echo "Build finished. The text files are in $(BUILDDIR)/text."
 
 .PHONY: sphinx-changes
-sphinx-changes: .venv
+sphinx-changes: .venv  ## Build changes to documentation
 	cd $(DOCS_DIR) && $(SPHINXBUILD) -b changes $(ALLSPHINXOPTS) $(BUILDDIR)/changes
 	@echo
 	@echo "The overview file is in $(BUILDDIR)/changes."
@@ -163,6 +172,10 @@ dev: .venv  ## Install required Python, create Python virtual environment, insta
 format: .venv  ## Format the code base with ruff
 	$(RUFFPATH) format
 	$(RUFFPATH) check --fix
+
+.PHONY: dep-check
+dep-check: .venv  ## Check development requirements for updates
+	@uv tree --all-groups --outdated --depth=1 --python-version "$(PYTHON_VERSION)"
 # /development
 
 # deployment
@@ -180,22 +193,23 @@ rtd-pr-preview: rtd-prepare .venv ## Build pull request preview on Read the Docs
 
 # release
 .PHONY: wo
-wo: .venv
+wo: .venv  ## Generate the Windows to Olson mapping
 	@uv run scripts/generate_windows_to_olson_mapping.py
 	$(RUFFPATH) format
 
 .PHONY: changes-check
-changes-check: dev
+changes-check: dev  ## Check whether the change log will build
 	$(TOWNCRIERPATH) check
 
 .PHONY: changes-draft
-changes-draft: dev
+changes-draft: dev  ## Create a draft of the change log
 	@test -n "$(VERSION)" || (echo "VERSION is not set. Run 'export VERSION=x.y.z' first." && exit 1)
 	$(TOWNCRIERPATH) build --draft --version ${VERSION} --yes
 
 .PHONY: changes
-changes: dev
+changes: dev  ## Create the final change log
 	@test -n "$(VERSION)" || (echo "VERSION is not set. Run 'export VERSION=x.y.z' first." && exit 1)
+	@find src docs -not -path "src/icalendar/tests*" -type f \( -iname \*.py -o -iname \*.rst \) -exec perl -i -pe "s/:: 0\.0\.0/:: $$VERSION/g" {} \;
 	$(TOWNCRIERPATH) build --version ${VERSION} --yes
 
 .PHONY: new-version

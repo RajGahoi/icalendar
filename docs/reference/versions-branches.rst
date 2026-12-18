@@ -25,7 +25,7 @@ This section describes the branches used in icalendar development.
 ``main``
     The `main <https://github.com/PyCalendar/icalendar/tree/main/>`_ branch receives the latest updates and features.
     Active development takes place on this branch.
-    It's compatible with Python versions 3.10 - 3.14, and PyPy3.10, subject to change because it's an active development branch.
+    It's compatible with Python versions 3.12 - 3.15, and PyPy3.12, subject to change because it's an active development branch.
 
 ``7.x``
     icalendar version 7 is on the branch `7.x <https://github.com/PyCalendar/icalendar/tree/7.x/>`_.

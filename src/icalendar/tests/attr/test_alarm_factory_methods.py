@@ -1,6 +1,6 @@
 """Tests for Alarm.new_display(), Alarm.new_audio(), and Alarm.new_email()."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -70,7 +70,7 @@ def test_new_display_sets_relative_trigger():
 
 
 def test_new_display_sets_absolute_trigger():
-    trigger = datetime(2025, 1, 1, 9, 0, tzinfo=timezone.utc)
+    trigger = datetime(2025, 1, 1, 9, 0, tzinfo=UTC)
     alarm = Alarm.new_display("desc", trigger)
     assert alarm.TRIGGER == trigger
 

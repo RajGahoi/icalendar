@@ -1,0 +1,1 @@
+Enhanced how to manage dependencies, including new sections for removing and syncing them. Added a make target ``dep-check`` to check which dependencies would be updated. :user:`stevepiercy`

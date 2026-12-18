@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-from icalendar.error import ICalParsingError, InvalidToken
+from icalendar.error import (
+    CalendarDecodeError,
+    ICalDecodeError,
+    ICalParsingError,
+    InvalidToken,
+)
 from icalendar.parser.content_line import Contentline, Contentlines
 from icalendar.parser.property import split_on_unescaped_comma
 from icalendar.prop import vBroken
@@ -21,6 +26,13 @@ class ComponentIcalParser:
 
     This uses the template method pattern, where the main parsing
     logic can be refined in subclasses.
+
+    Parameters:
+        component_factory: Required. The factory to use for creating components.
+        data: Required. The raw iCalendar data to parse, either as bytes
+            or a list of content lines.
+        types_factory: Required. The factory to use for creating property values.
+
     """
 
     datetime_names: ClassVar[tuple[str, ...]] = (
@@ -43,14 +55,6 @@ class ComponentIcalParser:
         component_factory: ComponentFactory,
         types_factory: TypesFactory,
     ) -> None:
-        """Initialize the parser with the raw data.
-
-        Parameters:
-            data: The raw iCalendar data to parse, either as bytes
-                or a list of content lines.
-            component_factory: The factory to use for creating components.
-            types_factory: The factory to use for creating property values.
-        """
         self._data = data
         self._component_factory = component_factory
         self._types_factory = types_factory
@@ -79,11 +83,12 @@ class ComponentIcalParser:
     def initialize_parsing(self):
         self._stack: list[Component] = []
         self._components: list[Component] = []
-        self._data = self._content_lines = (
-            self._data
-            if isinstance(self._data, list)
-            else Contentlines.from_ical(self._data)
-        )
+        if not isinstance(self._data, list):
+            try:
+                self._data = Contentlines.from_ical(self._data)
+            except CalendarDecodeError as error:
+                raise ICalDecodeError(error.__cause__) from error.__cause__
+        self._content_lines = self._data
         self._content_lines_iterator = iter(self._content_lines)
 
     def handle_line_parse_error(self, exception: Exception):

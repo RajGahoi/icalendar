@@ -27,9 +27,9 @@ import sys
 # Configuration
 #
 
-PYTHON_MINOR_VERSION_MIN = 10
+PYTHON_MINOR_VERSION_MIN = 12
 # Update this when a new Python minor version is released
-PYTHON_MINOR_VERSION_MAX = 14
+PYTHON_MINOR_VERSION_MAX = 15
 
 COMMAND_TEST = "uv run tox -e py"
 
@@ -133,7 +133,7 @@ def generate_matrix(git_ref, review, event_name=""):
     matrix.insert(
         0,
         {
-            "python_version": "pypy3.11",
+            "python_version": "pypy3.12",
             "test_name": "pypy3",
             "skip": not runs_pypy,
         },

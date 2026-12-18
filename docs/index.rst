@@ -2,8 +2,6 @@
 icalendar documentation
 =======================
 
-Bumped sphinx-design to v0.8.0, and updated syntax. Added documentation for how to :ref:`manage-dependencies`. @stevepiercy
-
 icalendar is an Internet Calendaring and Scheduling (iCalendar) Python package.
 
 icalendar is an :RFC:`5545` compatible parser and generator for iCalendar files.

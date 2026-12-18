@@ -3,15 +3,13 @@
 See https://github.com/PyCalendar/icalendar/issues/1795
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
 from icalendar import Event, is_utc
 from icalendar.error import InvalidCalendar
 from icalendar.prop import vDDDTypes, vText, vUnknown
-
-UTC = timezone.utc
 
 
 def _events_by_uid(cal):

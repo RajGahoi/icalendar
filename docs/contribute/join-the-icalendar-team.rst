@@ -50,7 +50,7 @@ Apply
 If you're interested in applying to join the team, you may:
 
 -   Create a new `Discussion topic <https://github.com/PyCalendar/icalendar/discussions/categories/collaborator-nominations>`_ under the Collaborator nominations category.
--   Post a message to the `Matrix icalendar chat <https://matrix.to/#/#pycal:chat.pycal.org>`_.
+-   Join the `PyCal Matrix space <https://matrix.to/#/#pycal:chat.pycal.org>`_ to chat in the `#icalendar room <https://matrix.to/#/#icalendar:chat.pycal.org>`_ or join a `video call <https://matrix.to/#/#video:chat.pycal.org>`_ to get to know each other.
 
 Additionally, the icalendar team may contact you to encourage you to apply.
 
@@ -64,7 +64,7 @@ Elevated access roles
 
 The icalendar team may grant elevated levels of access—what GitHub calls "roles"—to the icalendar repository for contributors based on qualifying criteria.
 GitHub describes `repository roles for an organization
-<https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization#repository-roles-for-organizationswhere>`_ in which it defines access levels.
+<https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization#repository-roles-for-organizations>`_ in which it defines access levels.
 
 Because icalendar is a public open source software repository, anyone with a GitHub account can perform any action granted by the Read role.
 
@@ -88,8 +88,7 @@ The primary criteria that the icalendar team uses to consider whether to grant e
 -   Demonstrated understanding of the RFCs and code base without AI assistance
 -   Two-factor authentication must be enabled on their GitHub account
 -   Strive to uphold the spirit of the Python Calendaring Ecosystem's `Code of Conduct <https://pycal.org/code-of-conduct/>`_
--   Join the `#icalendar Matrix chat <https://matrix.to/#/#pycal:chat.pycal.org>`_
--   Join a video call to get to know each other
+-   Join the `PyCal Matrix space <https://matrix.to/#/#pycal:chat.pycal.org>`_ to chat in the `#icalendar room <https://matrix.to/#/#icalendar:chat.pycal.org>`_ or join a `video call <https://matrix.to/#/#video:chat.pycal.org>`_ to get to know each other
 
 The icalendar team will review your application, and collect relevant information for evaluation.
 

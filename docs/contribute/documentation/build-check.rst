@@ -43,15 +43,7 @@ The :program:`Make` commands may invoke :program:`Sphinx`, :program:`uv`, :progr
 Help
 ''''
 
-To get help and see descriptions of the ``make`` commands, use the following command.
-
-.. code-block:: shell
-
-    make help
-
-Alternatively, the :file:`Makefile` file at the root of the repository contains all available commands.
-
-All commands except the "clean" commands will create a Python virtual environment, and install requirements.
+.. include:: ../../_include/make-help.inc
 
 
 .. _make-livehtml:
@@ -139,7 +131,7 @@ This build must be successful in the :ref:`continuous-integration-checks` for yo
 Vale integration
 ````````````````
 
-Vale has `integrations <https://vale.sh/docs/>`_ with various IDEs.
+Vale has `integrations <https://docs.vale.sh/>`_ with various IDEs.
 Integration might require installing Vale using your operating system's package manager.
 
 -   `JetBrains <https://plugins.jetbrains.com/plugin/19613-vale-cli/docs>`_
@@ -168,7 +160,7 @@ icalendar configures Vale in the following places:
 
     .. seealso::
 
-        Vale's `regex guide <https://vale.sh/docs/guides/regex>`_
+        Vale's `regex guide <https://docs.vale.sh/guides/regex>`_
 
 -   Add generic spellings to accept or reject in their respective files inside the :file:`docs/styles/config/vocabularies/Base/` folder.
 

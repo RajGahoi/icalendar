@@ -1,20 +1,26 @@
 name: Check news fragments filenames, build documentation, check links, spelling, grammar, and style
+permissions:
+  contents: read
 on:
   push:
     branches:
       - main
+      - 8.x
+    tags:
+      - v*
     paths:
       - 'docs/**'
-  # Build pull requests
+  # Build pull requests only on changes to files in the following paths
   pull_request:
     paths:
       - 'docs/**'
       - 'Makefile'
       - 'src/icalendar/*.py'
+      - 'src/icalendar/attr/*.py'
       - 'src/icalendar/cal/*.py'
+      - 'src/icalendar/parser/*.py'
       - 'src/icalendar/prop/*.py'
       - 'src/icalendar/timezone/*.py'
-      - 'styles/**'
       - '.github/workflows/documentation.yml'
       - '.readthedocs.yaml'
       - '.vale.ini'
@@ -26,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.11', '3.14']
+        python-version: ['3.12', '3.15']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -34,7 +40,7 @@ jobs:
           fetch-tags: true
 
       - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           # UV_VERSION can be set in the repository settings:
           # Settings -> Secrets and variables -> Actions or click here:
@@ -55,4 +61,5 @@ jobs:
         run: make vale VALEOPTS="--minAlertLevel='warning'" PYTHONVERSION=${{ matrix.python-version }}
 
       - name: Check for broken links
+        if: ${{ matrix.python-version == '3.15' }}
         run: make linkcheckbroken PYTHONVERSION=${{ matrix.python-version }}

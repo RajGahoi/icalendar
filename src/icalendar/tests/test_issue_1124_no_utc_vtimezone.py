@@ -6,7 +6,7 @@ DATE-TIME or TIME properties whose time values are specified in UTC.
 See https://github.com/PyCalendar/icalendar/issues/1124
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 from icalendar import Calendar, Event, Timezone
@@ -40,8 +40,8 @@ def test_utc_not_in_missing_tzids():
     """
     calendar = Calendar()
     event = Event()
-    event.add("dtstart", datetime(2022, 1, 1, 12, 0, 0, tzinfo=timezone.utc))
-    event.add("dtend", datetime(2022, 1, 1, 13, 0, 0, tzinfo=timezone.utc))
+    event.add("dtstart", datetime(2022, 1, 1, 12, 0, 0, tzinfo=UTC))
+    event.add("dtend", datetime(2022, 1, 1, 13, 0, 0, tzinfo=UTC))
     calendar.add_component(event)
     assert "UTC" not in calendar.get_missing_tzids()
 

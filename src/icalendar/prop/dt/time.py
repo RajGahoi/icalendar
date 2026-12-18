@@ -1,7 +1,7 @@
 """TIME property type from :rfc:`5545`."""
 
 import re
-from datetime import datetime, time, timezone, tzinfo
+from datetime import UTC, datetime, time, tzinfo
 from typing import Any, ClassVar
 from xml.etree.ElementTree import Element, SubElement
 
@@ -161,8 +161,19 @@ class vTime(TimeBase):
         """Whether this time is UTC."""
         return self.params.is_utc() or is_utc(self.dt)
 
+    @property
+    def ical_value(self) -> time:
+        """Return the time of day as a :class:`datetime.time`.
+
+        .. seealso::
+
+            :rfc:`5545#section-3.3.12` for the TIME value type.
+
+        """
+        return self.dt
+
     @staticmethod
-    def from_ical(ical: str, timezone: str | None | tzinfo = None) -> time:
+    def from_ical(ical: str, timezone: str | tzinfo | None = None) -> time:
         """Convert an ical string into a time.
 
         This parses the time forms defined in :rfc:`5545#section-3.3.12`:
@@ -250,7 +261,7 @@ class vTime(TimeBase):
         minute = int(match.group("minute"))
         second = int(match.group("second"))
         utc = bool(match.group("utc"))
-        return time(hour, minute, second, tzinfo=timezone.utc if utc else None)
+        return time(hour, minute, second, tzinfo=UTC if utc else None)
 
     @classmethod
     def from_jcal(cls, jcal_property: list) -> Self:
@@ -282,10 +293,11 @@ class vTime(TimeBase):
     @classmethod
     @from_xcal_wrapper
     def from_xcal(cls, parser: XCalParser, params: Parameters) -> Self:
-        """Parse xCal from :rfc:`6321`.
+        """Parse xCal according to :rfc:`6321`.
 
         Parameters:
-            xml: The XML to parse or a parser.
+            parser: Required. The xCal to parse or a parser.
+            params: Required. The parameters of the xCal element.
 
         Raises:
             ~error.XCalParsingError: If the provided xCal is invalid.

@@ -2,18 +2,13 @@
 
 import sys
 from datetime import datetime
-from typing import TypeGuard, get_type_hints
+from typing import Self, TypeGuard, get_type_hints
 
 import pytest
 
 from icalendar import vBoolean
 from icalendar.compatibility import deprecate_for_version_9
 from icalendar.tools import is_datetime, is_pytz_dt
-
-if sys.version_info >= (3, 11):
-    from typing import Self
-else:
-    from typing_extensions import Self
 
 if sys.version_info >= (3, 13):
     from typing import TypeIs

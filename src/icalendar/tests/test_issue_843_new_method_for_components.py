@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import itertools
 import traceback
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -40,10 +40,7 @@ from .conftest import NOW_UTC, UID_DEFAULT
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-UTC = timezone.utc
-
 # Test parametrization
-
 param_summary_components = pytest.mark.parametrize(
     "component", [Event, Todo, Alarm, Journal, Available, Availability]
 )
@@ -286,7 +283,7 @@ automatic_time_test_cases = list(
                 property_name,
                 key,
                 date(2023, 10, 21),
-                datetime(2023, 10, 21, tzinfo=timezone.utc),
+                datetime(2023, 10, 21, tzinfo=UTC),
                 True,
                 f"{key} becomes a UTC value 1",
             ),
@@ -295,7 +292,7 @@ automatic_time_test_cases = list(
                 property_name,
                 key,
                 datetime(2023, 10, 22),
-                datetime(2023, 10, 22, tzinfo=timezone.utc),
+                datetime(2023, 10, 22, tzinfo=UTC),
                 True,
                 f"{key} becomes a UTC value 2",
             ),
@@ -303,7 +300,7 @@ automatic_time_test_cases = list(
                 COMPONENTS_DTSTAMP.copy(),
                 property_name,
                 key,
-                datetime(2023, 10, 23, 12, 30, tzinfo=timezone.utc),
+                datetime(2023, 10, 23, 12, 30, tzinfo=UTC),
                 datetime(2023, 10, 23, 12, 30, tzinfo=ZoneInfo("UTC")),
                 True,
                 f"{key} becomes a UTC value 3",

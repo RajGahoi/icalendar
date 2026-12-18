@@ -42,8 +42,6 @@ These types are mainly used for parsing and file generation. But you can set
 them directly.
 """
 
-from typing import TypeAlias
-
 from .adr import AdrFields, vAdr
 from .binary import vBinary
 from .boolean import vBoolean
@@ -78,7 +76,7 @@ from .uri import vUri
 from .xml import vXml
 from .xml_reference import vXmlReference
 
-VPROPERTY: TypeAlias = (
+type VPROPERTY = (
     vAdr
     | vBoolean
     | vBroken

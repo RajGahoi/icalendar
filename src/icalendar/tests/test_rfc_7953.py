@@ -1,6 +1,6 @@
 """This tests the parsing of the VAVAILABILITY component as defined in :rfc:`7953`."""
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
@@ -148,7 +148,7 @@ def test_example_2(availabilities, tzp):
     a: Availability = availabilities.rfc_7953_2
     assert a.organizer == "mailto:bernard@example.com"
     assert a.uid == "84D0F948-7FC6-4C1D-BBF3-BA9827B424B5"
-    assert a.stamp == datetime(2011, 10, 5, 13, 32, 25, tzinfo=timezone.utc)
+    assert a.stamp == datetime(2011, 10, 5, 13, 32, 25, tzinfo=UTC)
     assert a.start == tzp.localize(datetime(2011, 10, 2), "America/Montreal")
     assert a.end == tzp.localize(datetime(2011, 12, 2), "America/Montreal")
     a1 = a.available[0]
@@ -178,7 +178,7 @@ def test_example_3(calendars, tzp):
     a: Availability = calendar.availabilities[0]
     assert a.organizer == "mailto:bernard@example.com"
     assert a.uid == "BE082249-7BDD-4FE0-BDBA-DE6598C32FC9"
-    assert a.stamp == datetime(2011, 10, 5, 13, 32, 25, tzinfo=timezone.utc)
+    assert a.stamp == datetime(2011, 10, 5, 13, 32, 25, tzinfo=UTC)
     assert a.start == tzp.localize(datetime(2011, 10, 2), "America/Montreal")
     assert a.end == tzp.localize(datetime(2011, 10, 23, 3), "America/Montreal")
     a1 = a.available[0]

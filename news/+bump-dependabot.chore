@@ -1,0 +1,1 @@
+Bump dependencies: MatteoGabriele/agentscan-action: 2.7.0 -> 2.8.0, github/codeql-action/upload-sarif: 4.39.3 -> 4.39.5, astral-sh/setup-uv: 10.3.3 -> 10.4.2, peakoss/anti-slop: 0.3.0 -> 0.4.0, zizmorcore/zizmor-action: 0.8.1 -> 0.9.2. :user:`dependabot`

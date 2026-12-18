@@ -42,20 +42,9 @@ dynamic = [
 description = "RFC 5545 compatible parser and generator of iCalendar files"
 readme = { file = "README.rst", content-type = "text/x-rst" }
 
-##
-## When adjusting the Python Version, adjust also:
-## - .github/workflows/tests.yml
-## - .github/workflows/documentation.yml
-## - the classifiers below
-## - the documentation:
-##   - docs/contribute/development.rst
-##   - docs/how-to/upgrade.rst
-## - dependencies - some are for compatibility and can be removed
-## - tool.ruff.target-version
-## - src/icalendar/compatibility.py
-## - Makefile
-##
-requires-python = ">=3.10"
+# When adjusting the Python version, see
+# https://icalendar.readthedocs.io/en/latest/contribute/maintenance.html#updating-python-versions
+requires-python = ">=3.12"
 
 # see https://pypi.python.org/pypi?%3Aaction=list_classifiers
 classifiers = [
@@ -64,11 +53,10 @@ classifiers = [
     "License :: OSI Approved :: BSD License",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
@@ -103,8 +91,7 @@ dev = [
   "towncrier>=25.8.0",
   "tox",
   "tox-uv",
-  "zizmor==1.30.1 ; python_full_version < '3.11'",  # Sync with .github/workflows/zizmor.yml
-  "zizmor==1.32.0; python_full_version >= '3.11'",  # Sync with .github/workflows/zizmor.yml
+  "zizmor==1.33.1",  # Sync with .github/workflows/zizmor.yml
 ]
 
 test = [
@@ -118,19 +105,17 @@ test = [
 ]
 
 formatting = [
-    "ruff==0.15.2", # also update .pre-commit-config.yaml
+    "ruff==0.17.7", # also update .pre-commit-config.yaml
     "prek",
 ]
 
 docs = [
     "pydata-sphinx-theme>=0.14.4",
-    "sphinx<8.2.0 ; python_full_version < '3.11'",
-    "sphinx>=8.2.0 ; python_full_version >= '3.11'",
+    "sphinx>=8.2.0",
     "sphinx-autobuild>=2021.3.14",
     "sphinx-autodoc-typehints",
     "sphinx-copybutton>=0.5.2",
-    "sphinx-design<0.8.0 ; python_full_version < '3.11'",
-    "sphinx-design==0.8.0 ; python_full_version >= '3.11'",
+    "sphinx-design>=0.8.0",
     "sphinx-icalendar>=0.1.1",
     "sphinx-issues>=5.0.1",
     "sphinx-llms-txt>=0.7.1",
@@ -189,7 +174,7 @@ version-file = "src/icalendar/_version.py"
 allow-direct-references = true
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py312"
 unsafe-fixes = true
 
 [tool.ruff.lint]
