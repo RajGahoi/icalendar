@@ -2956,8 +2956,9 @@ attachments_property = property(
     """This property defines the attachments for a component.
 
 Setting this property replaces all existing attachments. A :class:`str`
-is converted to :class:`~icalendar.prop.uri.vUri`, and :external+python:py:class:`bytes` is
-converted to :class:`~icalendar.prop.binary.vBinary`. Values that are
+is converted to :class:`~icalendar.prop.uri.vUri`, and
+:external+python:py:class:`bytes` is converted to
+:class:`~icalendar.prop.binary.vBinary`. Values that are
 already :class:`~icalendar.prop.uri.vUri` or
 :class:`~icalendar.prop.binary.vBinary` are stored unchanged, so their
 parameters are preserved. Setting ``None`` or an empty list removes all
@@ -2966,7 +2967,8 @@ attachments, as does deleting the property.
 Parameters:
     attachments:
         A single attachment, or a list of attachments to set. Accepts
-        :class:`str`, :external+python:py:class:`bytes`, :class:`~icalendar.prop.uri.vUri`,
+        :class:`str`, :external+python:py:class:`bytes`,
+        :class:`~icalendar.prop.uri.vUri`,
         and :class:`~icalendar.prop.binary.vBinary`, individually or
         mixed together in a list.
 
