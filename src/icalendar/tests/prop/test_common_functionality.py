@@ -30,17 +30,15 @@ def test_all_properties_have_an_examples_method(v_prop):
     )
 
 
-@pytest.mark.xfail
 def test_all_properties_are_part_of_the_union_type(v_prop):
     """Check the union type captures all vProperty instances."""
-    assert v_prop in prop.VPROPERTY.__args__
+    assert v_prop in prop.VPROPERTY.__value__.__args__
 
 
-@pytest.mark.xfail
 @pytest.mark.parametrize("no_prop", PARAMETER_NAMES)
 def test_if_not_part_of_properties_they_are_not_included_in_the_type(no_prop):
     """If these are not properties rather parameters, do not include them."""
-    assert no_prop not in prop.VPROPERTY.__args__
+    assert no_prop not in prop.VPROPERTY.__value__.__args__
 
 
 default_value_map = {
@@ -166,11 +164,10 @@ def test_common_methods(v_prop, attribute):
     )
 
 
-@pytest.mark.xfail(reason="Issue #")
 def test_all_possible_value_types_are_listed(types_factory):
     """Check that all values types added are also part of the TypesFactory."""
     for value in types_factory.values():
-        assert value in prop.VPROPERTY.__args__, (
+        assert value in prop.VPROPERTY.__value__.__args__, (
             f"The value type {value} is not part of VPROPERTY."
         )
         assert value in types_factory.all_types, (

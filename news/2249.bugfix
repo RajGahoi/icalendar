@@ -1,0 +1,1 @@
+Fix xfailed ``VPROPERTY`` union-type tests in ``test_common_functionality.py`` by reading ``__value__.__args__`` from the PEP 695 ``TypeAliasType``.
