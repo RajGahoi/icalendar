@@ -853,19 +853,51 @@ def _del_GAP(prop):  # noqa: N802
 
 GAP = property(_get_GAP, _set_GAP, _del_GAP)
 
-ORDER = string_parameter(
-    "ORDER",
+ORDER_LAST: int = 2_147_483_647
+"""Sort key value used when ``ORDER`` is absent so unordered properties sort last."""
+
+
+def _get_ORDER(prop: VPROPERTY) -> int | None:  # noqa: N802
     """Specify the ordering of the property instance to which it's attached.
 
     This property parameter is specified in :rfc:`9073#section-5.1`.
 
     The value is a positive integer. A value of ``1`` means the instance
-    appears first.
-    """,
-    default=lambda: None,
-    convert=int,
-    convert_to=str,
-)
+    appears first. Returns ``None`` when absent; use :data:`ORDER_LAST` as a
+    fallback sort key so unordered instances sort after ordered ones.
+    """
+    value = prop.params.get("ORDER")
+    if value is None:
+        return None
+    if isinstance(value, list):
+        raise TypeError("ORDER must be a single integer, not a list")
+    return int(value)
+
+
+def _set_ORDER(prop: VPROPERTY, value: int | None) -> None:  # noqa: N802
+    """Set the ORDER parameter as a positive integer.
+
+    :meta private:
+    """
+    if value is None:
+        prop.params.pop("ORDER", None)
+        return
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"ORDER must be an int or None, got {type(value).__name__}")
+    if value < 1:
+        raise ValueError(f"ORDER must be a positive integer (>= 1), got {value}")
+    prop.params["ORDER"] = str(value)
+
+
+def _del_ORDER(prop: VPROPERTY) -> None:  # noqa: N802
+    """Delete the ORDER parameter.
+
+    :meta private:
+    """
+    prop.params.pop("ORDER", None)
+
+
+ORDER = property(_get_ORDER, _set_ORDER, _del_ORDER)
 
 __all__ = [
     "ALTREP",
@@ -883,6 +915,7 @@ __all__ = [
     "LINKREL",
     "MEMBER",
     "ORDER",
+    "ORDER_LAST",
     "PARTSTAT",
     "RANGE",
     "RELATED",

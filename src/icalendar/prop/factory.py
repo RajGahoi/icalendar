@@ -228,6 +228,8 @@ class TypesFactory(CaselessDict):
             "label": "text",
             "linkrel": "text",
             "gap": "duration",
+            # rfc 9073 parameters
+            "order": "integer",
         }
     )
 

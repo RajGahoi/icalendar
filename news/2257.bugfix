@@ -1,0 +1,1 @@
+Replace ``ORDER`` ``string_parameter`` with a dedicated ``int | None`` property descriptor, add ``ORDER_LAST`` for absent-means-last sorting, and register ``order`` as ``integer`` in :class:`~icalendar.prop.factory.TypesFactory`.
